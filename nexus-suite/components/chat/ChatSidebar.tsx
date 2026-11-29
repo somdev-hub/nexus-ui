@@ -3,6 +3,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+// DropdownMenu no longer used - replaced by ChatOptionsMenu
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
@@ -11,8 +12,9 @@ import { chatService } from '@/lib/services';
 import { cn } from '@/lib/utils';
 import { useChatStore } from '@/store/chatStore';
 import type { ChatConversation, User } from '@/types/chat';
-import { Plus, Users } from 'lucide-react';
+import { ChevronDown, Plus, Users } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ChatOptionsMenu } from './ChatOptionsMenu';
 import { NewChatSheet } from './NewChatSheet';
 
 interface ChatSidebarProps {
@@ -240,7 +242,7 @@ export function ChatSidebar({
 									<div
 										key={conv.chatConversationId}
 										className={cn(
-											'p-3 rounded-lg cursor-pointer hover:bg-muted transition-colors',
+											'group p-3 rounded-lg cursor-pointer hover:bg-muted transition-colors',
 											selectedConvId ===
 											conv.chatConversationId &&
 											'bg-muted'
@@ -304,9 +306,27 @@ export function ChatSidebar({
 															)}
 													</div>
 												</div>
-												<p className="text-sm text-muted-foreground truncate mt-0.5">
-													{lastMsg}
-												</p>
+												<div className="flex items-center justify-between gap-2 mt-0.5">
+													<p className="text-sm text-muted-foreground truncate flex-1">
+														{lastMsg}
+													</p>
+													<ChatOptionsMenu
+													    conversation={conv}
+													    userId={userId}
+													    orgId={orgId}
+													    variant="sidebar"
+													    trigger={
+													        <button
+													            type="button"
+													            className="p-0.5 rounded hover:bg-muted transition-colors shrink-0 opacity-0 group-hover:opacity-100"
+													            aria-label="Conversation options"
+													            onClick={(e) => e.stopPropagation()}
+													        >
+													            <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+													        </button>
+													    }
+													/>
+												</div>
 											</div>
 										</div>
 									</div>

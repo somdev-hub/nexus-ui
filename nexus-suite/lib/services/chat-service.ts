@@ -469,6 +469,66 @@ class ChatApiService {
         }
     }
 
+    async blockConversation(conversationId: number, participantId: number, orgId: number): Promise<void> {
+        try {
+            await apiClient.post(
+                `${this.apiPath}/conversation/${conversationId}/block?participantId=${participantId}&orgId=${orgId}`,
+                {}
+            );
+        } catch (error) {
+            console.error("[CHAT API] Error blocking conversation:", error);
+            throw error;
+        }
+    }
+
+    async unblockConversation(conversationId: number, participantId: number, orgId: number): Promise<void> {
+        try {
+            await apiClient.post(
+                `${this.apiPath}/conversation/${conversationId}/unblock?participantId=${participantId}&orgId=${orgId}`,
+                {}
+            );
+        } catch (error) {
+            console.error("[CHAT API] Error unblocking conversation:", error);
+            throw error;
+        }
+    }
+
+    async muteConversation(conversationId: number, participantId: number, orgId: number): Promise<void> {
+        try {
+            await apiClient.post(
+                `${this.apiPath}/conversation/${conversationId}/mute?participantId=${participantId}&orgId=${orgId}`,
+                {}
+            );
+        } catch (error) {
+            console.error("[CHAT API] Error muting conversation:", error);
+            throw error;
+        }
+    }
+
+    async unmuteConversation(conversationId: number, participantId: number, orgId: number): Promise<void> {
+        try {
+            await apiClient.post(
+                `${this.apiPath}/conversation/${conversationId}/unmute?participantId=${participantId}&orgId=${orgId}`,
+                {}
+            );
+        } catch (error) {
+            console.error("[CHAT API] Error unmuting conversation:", error);
+            throw error;
+        }
+    }
+
+    async exitGroup(conversationId: number, participantId: number, orgId: number): Promise<void> {
+        try {
+            await apiClient.post(
+                `${this.apiPath}/conversation/${conversationId}/exit?participantId=${participantId}&orgId=${orgId}`,
+                {}
+            );
+        } catch (error) {
+            console.error("[CHAT API] Error exiting group:", error);
+            throw error;
+        }
+    }
+
     async deleteConversation(
         conversationId: number,
         participantId: number,

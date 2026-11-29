@@ -75,6 +75,7 @@ export function NewChatSheet({
 	const userId = userIdStr ? Number(userIdStr) : null;
 	const orgIdNum = orgIdStr ? Number(orgIdStr) : null;
 
+
 	const handleCreateGroup = useCallback(
 		async (payload: {
 			name: string;
@@ -113,10 +114,8 @@ export function NewChatSheet({
 		]
 	);
 
-	if (!isNewChatSheetOpen) return null;
-
 	return (
-		<div className="absolute left-0 top-0 h-full w-full border-l border-border bg-background z-50 shadow-lg flex flex-col animate-in slide-in-from-left duration-200">
+		<div className={`absolute left-0 top-0 h-full w-full border-l border-border bg-background z-50 shadow-lg flex flex-col transition-all duration-200 ${isNewChatSheetOpen ? 'translate-x-0 opacity-100 pointer-events-auto' : '-translate-x-full opacity-0 pointer-events-none'}`}>
 			<div className="flex items-center gap-3 p-3 border-b bg-background">
 				{newChatStep !== 'suggested' && (
 					<button

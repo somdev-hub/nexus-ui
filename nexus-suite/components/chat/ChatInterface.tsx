@@ -1,8 +1,5 @@
 'use client';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
 import { chatService } from '@/lib/services';
@@ -16,7 +13,6 @@ import {
     useChatUI,
     useConversations,
     useMessages,
-    useSelectedConvDetails,
     useSelectedConvId,
 } from '@/store/chatStore';
 
@@ -24,10 +20,10 @@ import { ChatHeader } from './ChatHeader';
 import { ChatInput } from './ChatInput';
 import { ChatMessages } from './ChatMessages';
 import { ChatSidebar } from './ChatSidebar';
+import { ConversationDetails } from './ConversationDetails';
 import { DeleteConversationDialog } from './DeleteConversationDialog';
 import { DeleteMessageDialog } from './DeleteMessageDialog';
-import { ManageGroupDialog } from './ManageGroupDialog';
-import { SearchInChatDialog } from './SearchInChatDialog';
+import { SearchInChatDrawer } from './SearchInChatDrawer';
 import { TypingIndicator } from './TypingIndicator';
 
 export function ChatInterface({
@@ -48,8 +44,6 @@ export function ChatInterface({
 	// State from store
 	const conversations = useConversations();
 	const selectedConvId = useSelectedConvId();
-	const selectedConvDetails = useSelectedConvDetails();
-	const selectedConv = conversations.find(c => c.chatConversationId === selectedConvId) ?? null;
 	const messages = useMessages();
 	const pinnedMessages = messages.filter((m) => m.isPinned);
 
@@ -222,7 +216,7 @@ export function ChatInterface({
 	}
 
 	return (
-		<div className="flex w-full h-full">
+		<div className="relative flex w-full h-full">
 			{/* Sidebar - Conversation List */}
 			<ChatSidebar
 				conversations={conversations}
@@ -233,110 +227,15 @@ export function ChatInterface({
 			/>
 
 			{/* Main Chat Area */}
-			<div className="flex-1 flex flex-col border rounded-r-lg overflow-hidden">
+			<div className="relative flex-1 flex flex-col border rounded-r-lg overflow-hidden">
 				{selectedConvId ? (
 					<>
 						<ChatHeader />
 
 						{ui.isConversationDetailsOpen ? (
-							<div className="flex-1 overflow-y-auto">
-								<div className=" mx-auto animate-in fade-in slide-in-from-bottom-4 duration-300">
-									
-
-									{/* Cover / Avatar area */}
-									<div className="flex items-center gap-4 p-6">
-										<div className="animate-in zoom-in-50 fade-in duration-300 delay-150">
-											<Avatar className="h-24 w-24 ring-4 ring-background shadow-lg">
-												<AvatarImage src={selectedConvDetails?.chatConversationAvatar || selectedConv?.otherParticipantAvatar} />
-												<AvatarFallback className="text-2xl bg-primary/10 text-primary">
-													{selectedConvDetails?.chatConversationName?.charAt(0) || selectedConv?.otherParticipantName?.charAt(0) || '?'}
-												</AvatarFallback>
-											</Avatar>
-										</div>
-										{/* Name & Type */}
-										<div>
-											<h3 className="text-2xl font-bold animate-in fade-in slide-in-from-left-2 duration-300 delay-300">
-												{selectedConvDetails?.chatConversationName || selectedConv?.chatConversationName || selectedConv?.otherParticipantName || 'Conversation'}
-											</h3>
-											<div className="flex items-center gap-2 mt-1">
-												<Badge variant="secondary" className="text-xs">
-													{selectedConvDetails?.chatConversationType || 'Direct'}
-												</Badge>
-												{selectedConvDetails?.isInterOrg && (
-													<Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
-														Inter-org
-													</Badge>
-												)}
-											</div>
-											{selectedConvDetails?.chatConversationDescription && (
-												<p className="text-sm text-muted-foreground mt-2">
-													{selectedConvDetails.chatConversationDescription}
-												</p>
-											)}
-										</div>
-									</div>
-
-									<div className=" px-6 pb-6 space-y-6">
-
-										<Separator />
-
-										{/* Participants */}
-										<div className="space-y-3">
-											<h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-												Participants ({selectedConvDetails?.chatConversationParticipants?.length || 0})
-											</h4>
-											<div className="space-y-2">
-												{selectedConvDetails?.chatConversationParticipants?.map((p) => (
-													<div key={p.participantId} className="flex items-center gap-3 p-3 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors">
-														<Avatar className="h-10 w-10">
-															<AvatarImage src={p.participantAvatar} />
-															<AvatarFallback>{(p.participantName || '?').charAt(0)}</AvatarFallback>
-														</Avatar>
-														<div className="flex-1 min-w-0">
-															<p className="text-sm font-medium truncate">{p.participantName || 'Unknown'}</p>
-															<p className="text-xs text-muted-foreground truncate">{p.participantEmail || ''}</p>
-														</div>
-														<div className="flex items-center gap-1">
-															{p.isAdmin && <Badge variant="secondary" className="text-xs">Admin</Badge>}
-															{p.isChatCreator && <Badge variant="outline" className="text-xs">Creator</Badge>}
-															{p.chatParticipantCurrentStatus === 'ONLINE' && (
-																<span className="h-2.5 w-2.5 rounded-full bg-green-500" />
-															)}
-														</div>
-													</div>
-												))}
-											</div>
-										</div>
-
-										{/* Pinned Messages */}
-										{pinnedMessages.length > 0 && (
-											<div className="space-y-3">
-												<h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-2">
-													<Flag className="h-4 w-4" />
-													Pinned Messages ({pinnedMessages.length})
-												</h4>
-												<div className="space-y-2">
-													{pinnedMessages.map((msg) => (
-														<button
-															key={msg.chatMessageId}
-															onClick={() => {
-																actions.setIsConversationDetailsOpen(false);
-																setTimeout(() => chatMessagesRef.current?.scrollToMessage(msg.chatMessageId), 100);
-															}}
-															className="w-full text-left p-3 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors"
-														>
-															<p className="text-sm line-clamp-2">{msg.chatMessageText}</p>
-															<p className="text-xs text-muted-foreground mt-1">
-																{msg.chatConversationParticipant?.participantName || 'Unknown'} &middot; {new Date(msg.sentAt).toLocaleDateString()}
-															</p>
-														</button>
-													))}
-												</div>
-											</div>
-										)}
-									</div>
-								</div>
-							</div>
+							<ConversationDetails
+								conversations={conversations}
+							/>
 						) : (
 							<>
 								{/* Pinned Messages Bar */}
@@ -377,7 +276,7 @@ export function ChatInterface({
 													<button
 														type="button"
 														aria-label="Unpin message"
-														onClick={async (e) => {
+														onClick={async () => {
 															if (userId && orgId) {
 																try {
 																	await actions.pinMessage(
@@ -432,13 +331,9 @@ export function ChatInterface({
 						</div>
 					</div>
 				)}
+				{/* Search in Chat Drawer */}
+				<SearchInChatDrawer />
 			</div>
-
-			{/* Manage Group Dialog */}
-			<ManageGroupDialog />
-
-			{/* Search in Chat Dialog */}
-			<SearchInChatDialog />
 
 			{/* Delete Message Confirmation Dialog */}
 			<DeleteMessageDialog />

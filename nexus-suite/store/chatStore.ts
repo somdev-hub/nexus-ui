@@ -288,6 +288,11 @@ interface ChatState {
         orgId: number,
         deleteForEveryone: boolean
     ) => Promise<void>;
+    blockConversation: (convId: number, userId: number, orgId: number) => Promise<void>;
+    unblockConversation: (convId: number, userId: number, orgId: number) => Promise<void>;
+    muteConversation: (convId: number, userId: number, orgId: number) => Promise<void>;
+    unmuteConversation: (convId: number, userId: number, orgId: number) => Promise<void>;
+    exitGroup: (convId: number, userId: number, orgId: number) => Promise<void>;
     copyMessage: (text: string) => Promise<void>;
 }
 
@@ -1282,6 +1287,46 @@ export const useChatStore = create<ChatState>()(
                     console.error('Failed to delete message:', e);
                 }
             },
+            blockConversation: async (convId, userId, orgId) => {
+                try {
+                    await chatService.blockConversation(convId, userId, orgId);
+                } catch (e) {
+                    console.error('Failed to block conversation:', e);
+                    throw e;
+                }
+            },
+            unblockConversation: async (convId, userId, orgId) => {
+                try {
+                    await chatService.unblockConversation(convId, userId, orgId);
+                } catch (e) {
+                    console.error('Failed to unblock conversation:', e);
+                    throw e;
+                }
+            },
+            muteConversation: async (convId, userId, orgId) => {
+                try {
+                    await chatService.muteConversation(convId, userId, orgId);
+                } catch (e) {
+                    console.error('Failed to mute conversation:', e);
+                    throw e;
+                }
+            },
+            unmuteConversation: async (convId, userId, orgId) => {
+                try {
+                    await chatService.unmuteConversation(convId, userId, orgId);
+                } catch (e) {
+                    console.error('Failed to unmute conversation:', e);
+                    throw e;
+                }
+            },
+            exitGroup: async (convId, userId, orgId) => {
+                try {
+                    await chatService.exitGroup(convId, userId, orgId);
+                } catch (e) {
+                    console.error('Failed to exit group:', e);
+                    throw e;
+                }
+            },
 
             copyMessage: async (text) => {
                 try {
@@ -1368,6 +1413,11 @@ export const useChatActions = () =>
             setSearchResultsInChat: s.setSearchResultsInChat,
             setIsSearchingInChat: s.setIsSearchingInChat,
             setScrollToMessageId: s.setScrollToMessageId,
+            blockConversation: s.blockConversation,
+            unblockConversation: s.unblockConversation,
+            muteConversation: s.muteConversation,
+            unmuteConversation: s.unmuteConversation,
+            exitGroup: s.exitGroup,
             setIsDeleteDialogOpen: s.setIsDeleteDialogOpen,
             setIsClearingChat: s.setIsClearingChat,
             setIsDeletingConversation: s.setIsDeletingConversation,

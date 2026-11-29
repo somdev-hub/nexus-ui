@@ -2,28 +2,12 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
-import type { ChatConversationParticipant } from '@/types/chat';
-import { IconDotsVertical } from '@tabler/icons-react';
-import {
-	ArrowUpToLine,
-	Download,
-	Loader2,
-	MessageSquare,
-	Search,
-	Trash2,
-	Users,
-	X,
-} from 'lucide-react';
-import { useChatStore, useChatUI, useChatActions } from '@/store/chatStore';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
+import { cn } from '@/lib/utils';
+import { useChatActions, useChatStore, useChatUI } from '@/store/chatStore';
+import type { ChatConversationParticipant } from '@/types/chat';
+import { Users, X } from 'lucide-react';
+import { ChatOptionsMenu } from './ChatOptionsMenu';
 
 export function ChatHeader() {
 	const { userId: userIdStr, orgId: orgIdStr } = useUserMetadata();
@@ -124,7 +108,7 @@ export function ChatHeader() {
 			}}
 		>
 			{isDetailsOpen ? (
-				<div className="flex items-center gap-1 w-full">
+				<>
 					<button
 						onClick={(e) => {
 							e.stopPropagation();
@@ -134,8 +118,8 @@ export function ChatHeader() {
 					>
 						<X className="h-5 w-5" />
 					</button>
-					<h2 className="text-md font-semibold">Conversation Details</h2>
-				</div>
+					<h2 className="text-lg font-semibold">Conversation Details</h2>
+				</>
 			) : (
 				<>
 					<div className="relative shrink-0">
@@ -197,133 +181,28 @@ export function ChatHeader() {
 										'No status available'}
 								</p>
 							</div>
-							<DropdownMenu>
-								<DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-									<Button
-										size="icon"
-										variant="outline"
-										className="h-9 w-9"
-										aria-label="Conversation options"
-									>
-										<IconDotsVertical className="h-5 w-5" />
-									</Button>
-								</DropdownMenuTrigger>
-								<DropdownMenuContent className="w-56" align="end" onClick={(e) => e.stopPropagation()}>
-									<DropdownMenuItem
-										onClick={() =>
-											actions.clearChatForSelf(
-												selectedConvDetails!
-													.chatConversationId,
-												userId!,
-												orgId!
-											)
+								<ChatOptionsMenu
+									conversation={selectedConvDetails}
+									userId={userId}
+									orgId={orgId}
+									variant="header"
+									onScrollToTop={() => {
+										const scrollArea =
+											document.querySelector(
+												'[data-messages-scroll]'
+											);
+										const viewport =
+											scrollArea?.querySelector(
+												'[data-slot="scroll-area-viewport"]'
+											);
+										if (viewport) {
+											viewport.scrollTo({
+												top: 0,
+												behavior: 'smooth',
+											});
 										}
-										disabled={ui.isClearingChat}
-										className="flex items-center gap-2"
-									>
-										{ui.isClearingChat ? (
-											<Loader2 className="h-4 w-4 animate-spin" />
-										) : (
-											<MessageSquare className="h-4 w-4" />
-										)}
-										Clear Chat (Self)
-									</DropdownMenuItem>
-									{(selectedConvDetails?.chatConversationParticipants?.find(
-										(p) => p.participantId === userId
-									)?.isAdmin ||
-										selectedConvDetails?.chatConversationParticipants?.find(
-											(p) => p.participantId === userId
-										)?.isChatCreator) && (
-											<DropdownMenuItem
-												onClick={() =>
-													actions.setIsDeleteDialogOpen(true)
-												}
-												disabled={ui.isDeletingConversation}
-												className="flex items-center gap-2 text-destructive"
-											>
-												{ui.isDeletingConversation ? (
-													<Loader2 className="h-4 w-4 animate-spin" />
-												) : (
-													<Trash2 className="h-4 w-4" />
-												)}
-												{selectedConvDetails?.chatConversationType ===
-													'GROUP'
-													? 'Delete Group'
-													: 'Delete Conversation'}
-											</DropdownMenuItem>
-										)}
-									<DropdownMenuItem
-										onClick={() =>
-											actions.downloadChat(
-												selectedConvDetails!
-													.chatConversationId,
-												userId!,
-												orgId!
-											)
-										}
-										disabled={ui.isDownloadingChat}
-										className="flex items-center gap-2"
-									>
-										{ui.isDownloadingChat ? (
-											<Loader2 className="h-4 w-4 animate-spin" />
-										) : (
-											<Download className="h-4 w-4" />
-										)}
-										Download Chat
-									</DropdownMenuItem>
-									{selectedConvDetails?.chatConversationType ===
-										'GROUP' &&
-										(selectedConvDetails?.chatConversationParticipants?.find(
-											(p) => p.participantId === userId
-										)?.isAdmin ||
-											selectedConvDetails?.chatConversationParticipants?.find(
-												(p) => p.participantId === userId
-											)?.isChatCreator) && (
-											<DropdownMenuItem
-												onClick={() =>
-													actions.setIsManageGroupOpen(
-														true
-													)
-												}
-												className="flex items-center gap-2"
-											>
-												<Users className="h-4 w-4" />
-												Edit Group Info
-											</DropdownMenuItem>
-										)}
-									<DropdownMenuItem
-										onClick={() =>
-											actions.setIsSearchInChatOpen(true)
-										}
-										className="flex items-center gap-2"
-									>
-										<Search className="h-4 w-4" />
-										Search in Chat
-									</DropdownMenuItem>
-									<DropdownMenuItem
-										onClick={() => {
-											const scrollArea =
-												document.querySelector(
-													'[data-messages-scroll]'
-												);
-											const viewport =
-												scrollArea?.querySelector(
-													'[data-slot="scroll-area-viewport"]'
-												);
-											if (viewport) {
-												viewport.scrollTo({
-													top: 0,
-													behavior: 'smooth',
-												});
-											}
-										}}
-										className="flex items-center gap-2"
-									>
-										<ArrowUpToLine className="h-4 w-4" />
-										Go to First Message
-									</DropdownMenuItem>
-								</DropdownMenuContent>
-							</DropdownMenu>
+									}}
+								/>
 						</div>
 					</div>
 				</>
