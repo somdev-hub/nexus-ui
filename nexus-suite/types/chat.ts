@@ -85,6 +85,8 @@ export interface ChatConversation {
     isInterOrg?: boolean;
     participantOrgIds?: string;
     unreadCount?: number;
+    isMuted?: boolean;
+    isBlocked?: boolean;
     lastMessage?: string;
     lastMessageSenderId?: number;
     lastMessageSenderName?: string;

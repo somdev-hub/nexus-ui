@@ -850,6 +850,9 @@ export const useChatStore = create<ChatState>()(
                     convId,
                     (m) => {
                         if (!m || typeof m.chatMessageId !== 'number') return;
+                        // Ignore incoming messages from blocked conversations
+                        const conv = get().conversations.find((c) => c.chatConversationId === convId);
+                        if (conv?.isBlocked === true) return;
                         const senderParticipantId =
                             m.chatConversationParticipant?.participantId;
                         if (
@@ -1290,6 +1293,14 @@ export const useChatStore = create<ChatState>()(
             blockConversation: async (convId, userId, orgId) => {
                 try {
                     await chatService.blockConversation(convId, userId, orgId);
+                    set((state) => ({
+                        conversations: state.conversations.map((c) =>
+                            c.chatConversationId === convId ? { ...c, isBlocked: true } : c
+                        ),
+                        selectedConvDetails: state.selectedConvDetails?.chatConversationId === convId
+                            ? { ...state.selectedConvDetails, isBlocked: true }
+                            : state.selectedConvDetails,
+                    }));
                 } catch (e) {
                     console.error('Failed to block conversation:', e);
                     throw e;
@@ -1298,6 +1309,14 @@ export const useChatStore = create<ChatState>()(
             unblockConversation: async (convId, userId, orgId) => {
                 try {
                     await chatService.unblockConversation(convId, userId, orgId);
+                    set((state) => ({
+                        conversations: state.conversations.map((c) =>
+                            c.chatConversationId === convId ? { ...c, isBlocked: false } : c
+                        ),
+                        selectedConvDetails: state.selectedConvDetails?.chatConversationId === convId
+                            ? { ...state.selectedConvDetails, isBlocked: false }
+                            : state.selectedConvDetails,
+                    }));
                 } catch (e) {
                     console.error('Failed to unblock conversation:', e);
                     throw e;
@@ -1306,6 +1325,14 @@ export const useChatStore = create<ChatState>()(
             muteConversation: async (convId, userId, orgId) => {
                 try {
                     await chatService.muteConversation(convId, userId, orgId);
+                    set((state) => ({
+                        conversations: state.conversations.map((c) =>
+                            c.chatConversationId === convId ? { ...c, isMuted: true } : c
+                        ),
+                        selectedConvDetails: state.selectedConvDetails?.chatConversationId === convId
+                            ? { ...state.selectedConvDetails, isMuted: true }
+                            : state.selectedConvDetails,
+                    }));
                 } catch (e) {
                     console.error('Failed to mute conversation:', e);
                     throw e;
@@ -1314,6 +1341,14 @@ export const useChatStore = create<ChatState>()(
             unmuteConversation: async (convId, userId, orgId) => {
                 try {
                     await chatService.unmuteConversation(convId, userId, orgId);
+                    set((state) => ({
+                        conversations: state.conversations.map((c) =>
+                            c.chatConversationId === convId ? { ...c, isMuted: false } : c
+                        ),
+                        selectedConvDetails: state.selectedConvDetails?.chatConversationId === convId
+                            ? { ...state.selectedConvDetails, isMuted: false }
+                            : state.selectedConvDetails,
+                    }));
                 } catch (e) {
                     console.error('Failed to unmute conversation:', e);
                     throw e;

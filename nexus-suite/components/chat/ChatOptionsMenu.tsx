@@ -1,5 +1,15 @@
 'use client';
 
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -9,6 +19,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useChatActions, useChatUI } from '@/store/chatStore';
 import type { ChatConversation } from '@/types/chat';
@@ -16,6 +27,7 @@ import { IconDotsVertical } from '@tabler/icons-react';
 import {
     ArrowUpToLine,
     Ban,
+    Bell,
     BellOff,
     Download,
     Loader2,
@@ -26,6 +38,9 @@ import {
 
 interface ChatOptionsMenuProps {
     conversation: ChatConversation | null;
+    conversationId?: number | null;
+    isMuted?: boolean;
+    isBlocked?: boolean;
     userId: number | null;
     orgId: number | null;
     variant?: 'header' | 'sidebar';
@@ -36,6 +51,10 @@ interface ChatOptionsMenuProps {
 
 export function ChatOptionsMenu({
     conversation,
+    conversationId,
+    isMuted: isMutedProp,
+    isBlocked: isBlockedProp,
+    variant = 'header',
     userId,
     orgId,
     onScrollToTop,
@@ -45,8 +64,9 @@ export function ChatOptionsMenu({
     const ui = useChatUI();
     const actions = useChatActions();
     const { toast } = useToast();
+    const [showBlockDialog, setShowBlockDialog] = useState(false);
 
-    const convId = conversation?.chatConversationId;
+    const convId = conversationId ?? conversation?.chatConversationId;
     const isGroup = conversation?.chatConversationType === 'GROUP';
     const isAdminOrCreator = conversation?.chatConversationParticipants?.some(
         (p) => p.participantId === userId && (p.isAdmin || p.isChatCreator)
@@ -54,24 +74,43 @@ export function ChatOptionsMenu({
     const isCreator = conversation?.chatConversationParticipants?.find(
         (p) => p.participantId === userId
     )?.isChatCreator;
+    const isMuted = isMutedProp === true || conversation?.isMuted === true;
+const isBlocked = isBlockedProp === true || conversation?.isBlocked === true;
 
     const handleMute = async () => {
-        if (!userId || !orgId || !convId) return;
+        if (!userId || !orgId || !convId) {
+            toast({
+                title: 'Cannot mute',
+                description: `userId: ${userId}, orgId: ${orgId}, convId: ${convId}`,
+                variant: 'destructive',
+            });
+            return;
+        }
         try {
-            await actions.muteConversation(convId, userId, orgId);
-            toast({ title: 'Conversation muted', variant: 'default' });
+            if (isMuted) {
+                await actions.unmuteConversation(convId, userId, orgId);
+                toast({ title: 'Conversation unmuted', variant: 'default' });
+            } else {
+                await actions.muteConversation(convId, userId, orgId);
+                toast({ title: 'Conversation muted', variant: 'default' });
+            }
         } catch (e) {
-            toast({ title: 'Failed to mute', variant: 'destructive' });
+            toast({ title: 'Failed to update mute', description: (e as { message?: string })?.message || 'Unknown error', variant: 'destructive' });
         }
     };
 
     const handleBlock = async () => {
         if (!userId || !orgId || !convId) return;
         try {
-            await actions.blockConversation(convId, userId, orgId);
-            toast({ title: 'Conversation blocked', variant: 'default' });
+            if (isBlocked) {
+                await actions.unblockConversation(convId, userId, orgId);
+                toast({ title: 'Conversation unblocked', variant: 'default' });
+            } else {
+                await actions.blockConversation(convId, userId, orgId);
+                toast({ title: 'Conversation blocked', variant: 'default' });
+            }
         } catch (e) {
-            toast({ title: 'Failed to block', variant: 'destructive' });
+            toast({ title: 'Failed to update block state', description: (e as { message?: string })?.message || 'Unknown error', variant: 'destructive' });
         }
     };
 
@@ -105,6 +144,7 @@ export function ChatOptionsMenu({
     };
 
     return (
+        <>
         <DropdownMenu>
             <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
                 {trigger ? (
@@ -126,30 +166,38 @@ export function ChatOptionsMenu({
                     onClick={handleMute}
                     className="flex items-center gap-2"
                 >
-                    <BellOff className="h-4 w-4" />
-                    Mute Conversation
-                </DropdownMenuItem>
-
-                <DropdownMenuItem
-                    onClick={handleDownload}
-                    disabled={ui.isDownloadingChat}
-                    className="flex items-center gap-2"
-                >
-                    {ui.isDownloadingChat ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                    {isMuted ? (
+                        <Bell className="h-4 w-4" />
                     ) : (
-                        <Download className="h-4 w-4" />
+                        <BellOff className="h-4 w-4" />
                     )}
-                    Download Chat
+                    {isMuted ? 'Unmute Conversation' : 'Mute Conversation'}
                 </DropdownMenuItem>
 
-                <DropdownMenuItem
-                    onClick={() => actions.setIsSearchInChatOpen(true)}
-                    className="flex items-center gap-2"
-                >
-                    <Search className="h-4 w-4" />
-                    Search in Chat
-                </DropdownMenuItem>
+                {variant === 'header' && (
+                    <DropdownMenuItem
+                        onClick={handleDownload}
+                        disabled={ui.isDownloadingChat}
+                        className="flex items-center gap-2"
+                    >
+                        {ui.isDownloadingChat ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                            <Download className="h-4 w-4" />
+                        )}
+                        Download Chat
+                    </DropdownMenuItem>
+                )}
+
+                {variant === 'header' && (
+                    <DropdownMenuItem
+                        onClick={() => actions.setIsSearchInChatOpen(true)}
+                        className="flex items-center gap-2"
+                    >
+                        <Search className="h-4 w-4" />
+                        Search in Chat
+                    </DropdownMenuItem>
+                )}
 
                 {onScrollToTop && (
                     <DropdownMenuItem
@@ -165,25 +213,33 @@ export function ChatOptionsMenu({
                 <DropdownMenuSeparator />
 
                 {/* Destructive options */}
-                <DropdownMenuItem
-                    onClick={handleClearChat}
-                    disabled={ui.isClearingChat}
-                    className="flex items-center gap-2 text-destructive"
-                >
-                    {ui.isClearingChat ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                        <Trash2 className="h-4 w-4" />
-                    )}
-                    Clear Chat
-                </DropdownMenuItem>
+                {variant === 'header' && (
+                    <DropdownMenuItem
+                        onClick={handleClearChat}
+                        disabled={ui.isClearingChat}
+                        className="flex items-center gap-2 text-destructive"
+                    >
+                        {ui.isClearingChat ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                            <Trash2 className="h-4 w-4" />
+                        )}
+                        Clear Chat
+                    </DropdownMenuItem>
+                )}
 
                 <DropdownMenuItem
-                    onClick={handleBlock}
-                    className="flex items-center gap-2 text-destructive"
+                    onClick={() => {
+                        if (isBlocked) {
+                            handleBlock();
+                        } else {
+                            setShowBlockDialog(true);
+                        }
+                    }}
+                    className={cn("flex items-center gap-2", isBlocked ? "" : "text-destructive")}
                 >
                     <Ban className="h-4 w-4" />
-                    Block Conversation
+                    {isBlocked ? 'Unblock Conversation' : 'Block Conversation'}
                 </DropdownMenuItem>
 
                 {isAdminOrCreator && (
@@ -214,5 +270,26 @@ export function ChatOptionsMenu({
                 )}
             </DropdownMenuContent>
         </DropdownMenu>
+
+        <AlertDialog open={showBlockDialog} onOpenChange={setShowBlockDialog}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Block conversation?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        This will block this conversation and hide its messages. You won&apos;t receive notifications from it. You can unblock it at any time from the conversation options.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                        onClick={handleBlock}
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    >
+                        Block
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+        </>
     );
 }

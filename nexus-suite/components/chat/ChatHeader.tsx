@@ -14,6 +14,17 @@ export function ChatHeader() {
 	const userId = userIdStr ? Number(userIdStr) : null;
 	const orgId = orgIdStr ? Number(orgIdStr) : null;
 	const selectedConvDetails = useChatStore((s) => s.selectedConvDetails);
+	const selectedConvId = useChatStore((s) => s.selectedConvId);
+	// Derive muted state from the conversations list (reliably updated on mute/unmute)
+	const isConversationMuted = useChatStore((s) => {
+		const conv = s.conversations.find((c) => c.chatConversationId === s.selectedConvId);
+		return conv?.isMuted === true;
+	});
+	// Derive blocked state from the conversations list
+	const isConversationBlocked = useChatStore((s) => {
+		const conv = s.conversations.find((c) => c.chatConversationId === s.selectedConvId);
+		return conv?.isBlocked === true;
+	});
 	const selectedConv = useChatStore((s) => {
 		const convs = s.conversations;
 		return (
@@ -182,7 +193,10 @@ export function ChatHeader() {
 								</p>
 							</div>
 								<ChatOptionsMenu
-									conversation={selectedConvDetails}
+									conversation={selectedConvDetails || selectedConv}
+									conversationId={selectedConvDetails?.chatConversationId ?? selectedConv?.chatConversationId ?? selectedConvId}
+									isMuted={isConversationMuted}
+									isBlocked={isConversationBlocked}
 									userId={userId}
 									orgId={orgId}
 									variant="header"

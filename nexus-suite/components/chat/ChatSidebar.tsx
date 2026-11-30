@@ -12,7 +12,7 @@ import { chatService } from '@/lib/services';
 import { cn } from '@/lib/utils';
 import { useChatStore } from '@/store/chatStore';
 import type { ChatConversation, User } from '@/types/chat';
-import { ChevronDown, Plus, Users } from 'lucide-react';
+import { Ban, BellOff, ChevronDown, Plus, Users } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChatOptionsMenu } from './ChatOptionsMenu';
 import { NewChatSheet } from './NewChatSheet';
@@ -276,6 +276,12 @@ export function ChatSidebar({
 														<p className="text-sm font-medium truncate">
 															{displayName}
 														</p>
+														{conv.isMuted && (
+															<BellOff className="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-label="Muted" />
+														)}
+														{conv.isBlocked && (
+															<Ban className="h-3.5 w-3.5 text-destructive shrink-0" aria-label="Blocked" />
+														)}
 														{conv.isInterOrg && (
 															<div className="mt-1">
 																<Badge
@@ -312,6 +318,9 @@ export function ChatSidebar({
 													</p>
 													<ChatOptionsMenu
 													    conversation={conv}
+													    conversationId={conv.chatConversationId}
+													    isMuted={conv.isMuted}
+													    isBlocked={conv.isBlocked}
 													    userId={userId}
 													    orgId={orgId}
 													    variant="sidebar"

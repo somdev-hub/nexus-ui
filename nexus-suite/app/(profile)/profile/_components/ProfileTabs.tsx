@@ -1,12 +1,13 @@
 'use client';
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Users, DollarSign, Clock, ClipboardList } from 'lucide-react';
+import { Users, DollarSign, Clock, ClipboardList, Wallet } from 'lucide-react';
 import type { UserProfile } from '@/lib/services/user-profile-service';
 import { ProfileDataTab } from './ProfileDataTab';
 import { CompensationTab } from './CompensationTab';
 import { AttendanceTab } from './AttendanceTab';
 import { LeaveTab } from './LeaveTab';
+import { PayoutsTab } from './PayoutsTab';
 
 type ProfileTabsProps = {
     profile: UserProfile;
@@ -36,6 +37,10 @@ export function ProfileTabs({
                     <DollarSign className="w-4 h-4 mr-2" />
                     Compensation Data
                 </TabsTrigger>
+                <TabsTrigger value="payouts" className="flex-1">
+                    <Wallet className="w-4 h-4 mr-2" />
+                    Payouts
+                </TabsTrigger>
                 <TabsTrigger value="attendance" className="flex-1">
                     <Clock className="w-4 h-4 mr-2" />
                     Attendance Data
@@ -54,6 +59,7 @@ export function ProfileTabs({
                 displayDefaultCurrency={displayDefaultCurrency}
             />
             <CompensationTab profile={profile} />
+            <PayoutsTab profile={profile} />
             <AttendanceTab profile={profile} />
             <LeaveTab profile={profile} />
         </Tabs>
