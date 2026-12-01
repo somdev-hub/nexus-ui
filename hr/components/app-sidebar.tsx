@@ -10,6 +10,7 @@ import {
     IconDots,
     IconFolder,
     IconInnerShadowTop,
+    IconLock,
     IconMail,
     IconMessageCircle,
     IconMoneybag,
@@ -105,6 +106,11 @@ const data = {
           title: "Event Onboarding",
           url: "/hr/onboarding",
           icon: PartyPopper
+        },
+        {
+          title: "Encryption / Decryption",
+          url: "/hr/encryption-decryption",
+          icon: IconLock
         }
       ]
     }

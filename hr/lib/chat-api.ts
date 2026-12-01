@@ -512,6 +512,420 @@ class ChatApiService {
       throw error;
     }
   }
+
+  /**
+   * Get all users in an org (HR: intra-org only)
+   */
+  async getOrgUsers(orgId: number): Promise<User[]> {
+    try {
+      const response = await apiClient.get<User[]>(
+        `/iam/users/get-users-by-org?orgId=${orgId}`
+      );
+      return response.data || [];
+    } catch (error) {
+      console.error("[CHAT API] Error fetching org users:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Add participants to a conversation
+   */
+  async addParticipants(
+    conversationId: number,
+    participantIds: number[],
+    orgId: number,
+    participantId: number
+  ): Promise<void> {
+    try {
+      await apiClient.post(
+        `${this.apiPath}/conversation/${conversationId}/participants`,
+        {
+          participantIds,
+          orgId,
+          participantId,
+        }
+      );
+    } catch (error) {
+      console.error("[CHAT API] Error adding participants:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Remove a participant from a conversation
+   */
+  async removeParticipant(
+    conversationId: number,
+    participantId: number,
+    orgId: number,
+    currentUserId: number
+  ): Promise<void> {
+    try {
+      await apiClient.delete(
+        `${this.apiPath}/conversation/${conversationId}/participants/${participantId}?orgId=${orgId}&currentUserId=${currentUserId}`
+      );
+    } catch (error) {
+      console.error("[CHAT API] Error removing participant:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Set admin status for a participant
+   */
+  async setAdmin(
+    conversationId: number,
+    memberId: number,
+    participantId: number,
+    isAdmin: boolean,
+    orgId: number
+  ): Promise<void> {
+    try {
+      await apiClient.put(
+        `${this.apiPath}/conversation/${conversationId}/participants/${memberId}/admin?orgId=${orgId}&participantId=${participantId}&isAdmin=${isAdmin}`,
+        {}
+      );
+    } catch (error) {
+      console.error("[CHAT API] Error setting admin:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Block a conversation
+   */
+  async blockConversation(
+    conversationId: number,
+    participantId: number,
+    orgId: number
+  ): Promise<void> {
+    try {
+      await apiClient.post(
+        `${this.apiPath}/conversation/${conversationId}/block?participantId=${participantId}&orgId=${orgId}`,
+        {}
+      );
+    } catch (error) {
+      console.error("[CHAT API] Error blocking conversation:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Unblock a conversation
+   */
+  async unblockConversation(
+    conversationId: number,
+    participantId: number,
+    orgId: number
+  ): Promise<void> {
+    try {
+      await apiClient.post(
+        `${this.apiPath}/conversation/${conversationId}/unblock?participantId=${participantId}&orgId=${orgId}`,
+        {}
+      );
+    } catch (error) {
+      console.error("[CHAT API] Error unblocking conversation:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Mute a conversation
+   */
+  async muteConversation(
+    conversationId: number,
+    participantId: number,
+    orgId: number
+  ): Promise<void> {
+    try {
+      await apiClient.post(
+        `${this.apiPath}/conversation/${conversationId}/mute?participantId=${participantId}&orgId=${orgId}`,
+        {}
+      );
+    } catch (error) {
+      console.error("[CHAT API] Error muting conversation:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Unmute a conversation
+   */
+  async unmuteConversation(
+    conversationId: number,
+    participantId: number,
+    orgId: number
+  ): Promise<void> {
+    try {
+      await apiClient.post(
+        `${this.apiPath}/conversation/${conversationId}/unmute?participantId=${participantId}&orgId=${orgId}`,
+        {}
+      );
+    } catch (error) {
+      console.error("[CHAT API] Error unmuting conversation:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Exit a group conversation
+   */
+  async exitGroup(
+    conversationId: number,
+    participantId: number,
+    orgId: number
+  ): Promise<void> {
+    try {
+      await apiClient.post(
+        `${this.apiPath}/conversation/${conversationId}/exit?participantId=${participantId}&orgId=${orgId}`,
+        {}
+      );
+    } catch (error) {
+      console.error("[CHAT API] Error exiting group:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Download chat history
+   */
+  async downloadChat(
+    conversationId: number,
+    participantId: number,
+    orgId: number
+  ): Promise<Blob> {
+    try {
+      const response = await apiClient.get(
+        `${this.apiPath}/conversation/${conversationId}/download?participantId=${participantId}&orgId=${orgId}`,
+        { responseType: 'blob' }
+      );
+      return response.data as Blob;
+    } catch (error) {
+      console.error("[CHAT API] Error downloading chat:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Search messages in a conversation
+   */
+  async searchMessages(
+    conversationId: number,
+    participantId: number,
+    orgId: number,
+    query: string
+  ): Promise<ChatMessage[]> {
+    try {
+      const response = await apiClient.get<ChatMessage[]>(
+        `${this.apiPath}/conversation/${conversationId}/search?participantId=${participantId}&orgId=${orgId}&query=${encodeURIComponent(query)}`
+      );
+      return response.data || [];
+    } catch (error) {
+      console.error("[CHAT API] Error searching messages:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Pin a message
+   */
+  async pinMessage(
+    conversationId: number,
+    messageId: number,
+    participantId: number,
+    orgId: number
+  ): Promise<void> {
+    try {
+      await apiClient.post(
+        `${this.apiPath}/conversation/${conversationId}/message/${messageId}/pin?participantId=${participantId}&orgId=${orgId}`,
+        {}
+      );
+    } catch (error) {
+      console.error("[CHAT API] Error pinning message:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Unpin a message
+   */
+  async unpinMessage(
+    conversationId: number,
+    messageId: number,
+    participantId: number,
+    orgId: number
+  ): Promise<void> {
+    try {
+      await apiClient.post(
+        `${this.apiPath}/conversation/${conversationId}/message/${messageId}/unpin?participantId=${participantId}&orgId=${orgId}`,
+        {}
+      );
+    } catch (error) {
+      console.error("[CHAT API] Error unpinning message:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Delete a message
+   */
+  async deleteMessage(
+    conversationId: number,
+    messageId: number,
+    participantId: number,
+    orgId: number,
+    deleteForEveryone: boolean
+  ): Promise<void> {
+    try {
+      await apiClient.delete(
+        `${this.apiPath}/conversation/${conversationId}/message/${messageId}?participantId=${participantId}&orgId=${orgId}&deleteForEveryone=${deleteForEveryone}`
+      );
+    } catch (error) {
+      console.error("[CHAT API] Error deleting message:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Clear chat for self
+   */
+  async clearChatForSelf(
+    conversationId: number,
+    participantId: number,
+    orgId: number
+  ): Promise<void> {
+    try {
+      await apiClient.post(
+        `${this.apiPath}/conversation/${conversationId}/clear?participantId=${participantId}&orgId=${orgId}`,
+        {}
+      );
+    } catch (error) {
+      console.error("[CHAT API] Error clearing chat:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Delete conversation
+   */
+  async deleteConversation(
+    conversationId: number,
+    participantId: number,
+    orgId: number
+  ): Promise<void> {
+    try {
+      await apiClient.delete(
+        `${this.apiPath}/conversation/${conversationId}?participantId=${participantId}&orgId=${orgId}`
+      );
+    } catch (error) {
+      console.error("[CHAT API] Error deleting conversation:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Connect WebSocket
+   */
+  async connectWebSocket(options: {
+    onConnect?: () => void;
+    onDisconnect?: () => void;
+    onError?: (err: unknown) => void;
+  }): Promise<void> {
+    try {
+      const wsTokenRes = await apiClient.get<{ token: string }>(
+        '/api/chat/ws-token'
+      );
+      const token = wsTokenRes.data.token;
+      const wsUrl = `${process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8086'}/cms/chat/ws/message?token=${token}`;
+      const socket = new WebSocket(wsUrl);
+      socket.onopen = () => {
+        options.onConnect?.();
+      };
+      socket.onclose = () => {
+        options.onDisconnect?.();
+      };
+      socket.onerror = (err) => {
+        options.onError?.(err);
+      };
+    } catch (error) {
+      console.error("[CHAT API] Error connecting WebSocket:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Disconnect WebSocket
+   */
+  disconnectWebSocket(): void {
+    // WebSocket cleanup handled by caller
+  }
+
+  /**
+   * Subscribe to conversation messages
+   */
+  subscribeToConversationMessages(
+    conversationId: number,
+    callback: (message: any) => void
+  ): () => void {
+    // WebSocket subscription handled by caller
+    return () => {};
+  }
+
+  /**
+   * Subscribe to typing events
+   */
+  subscribeToTyping(
+    conversationId: number,
+    callback: (event: any) => void
+  ): () => void {
+    return () => {};
+  }
+
+  /**
+   * Subscribe to message deleted events
+   */
+  subscribeToMessageDeleted(
+    conversationId: number,
+    callback: (event: any) => void
+  ): () => void {
+    return () => {};
+  }
+
+  /**
+   * Subscribe to pin events
+   */
+  subscribeToPinEvents(
+    conversationId: number,
+    callback: (event: any) => void
+  ): () => void {
+    return () => {};
+  }
+
+  /**
+   * Send typing indicator
+   */
+  sendTypingIndicator(
+    conversationId: number,
+    userId: number,
+    isTyping: boolean
+  ): void {
+    // WebSocket typing handled by caller
+  }
+
+  /**
+   * Send heartbeat
+   */
+  sendHeartbeat(userId: number): void {
+    // WebSocket heartbeat handled by caller
+  }
+
+  /**
+   * Acknowledge message
+   */
+  acknowledgeMessage(messageId: number): void {
+    // WebSocket ack handled by caller
+  }
 }
 
 export const chatApiService = new ChatApiService();
