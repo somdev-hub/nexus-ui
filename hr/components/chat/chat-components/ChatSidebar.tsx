@@ -9,8 +9,8 @@ import { useUserMetadata } from '@/hooks/use-user-metadata';
 import { cn } from '@/lib/utils';
 import { useChatStore } from '@/store/chat-store';
 import type { ChatConversation } from '@/components/chat/chat-components/types';
-import { Ban, BellOff, Plus, Users } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Ban, BellOff, ChevronDown, Plus, Users } from 'lucide-react';
+import { useEffect } from 'react';
 import { ChatOptionsMenu } from './ChatOptionsMenu';
 import { NewChatSheet } from './NewChatSheet';
 
@@ -19,6 +19,7 @@ interface ChatSidebarProps {
 	isLoadingConvs: boolean;
 	selectedConvId: number | null;
 	onSelectConversation: (convId: number) => void;
+	onStartDirectChat: (user: { id: number; name: string; profilePhoto?: string }) => void;
 }
 
 export function ChatSidebar({
@@ -26,16 +27,16 @@ export function ChatSidebar({
 	isLoadingConvs,
 	selectedConvId,
 	onSelectConversation,
+	onStartDirectChat,
 }: ChatSidebarProps) {
 	const { userId: userIdStr, orgId: orgIdStr } = useUserMetadata();
 	const userId = userIdStr ? Number(userIdStr) : null;
 	const orgId = orgIdStr ? Number(orgIdStr) : null;
 
-	const [isNewChatSheetOpen, setIsNewChatSheetOpenLocal] = useState(false);
-
 	const {
 		isLoadingOrgUsers,
 		setNewChatStep,
+		setIsNewChatSheetOpen,
 		loadOrgUsers,
 	} = useChatStore();
 
@@ -63,7 +64,7 @@ export function ChatSidebar({
 					variant="outline"
 					onClick={() => {
 						setNewChatStep('suggested');
-						setIsNewChatSheetOpenLocal(true);
+						setIsNewChatSheetOpen(true);
 					}}
 				>
 					<Plus className="h-4 w-4 mr-1" />
@@ -72,9 +73,7 @@ export function ChatSidebar({
 			</div>
 
 			<NewChatSheet
-				open={isNewChatSheetOpen}
-				onOpenChange={setIsNewChatSheetOpenLocal}
-				orgId={orgId}
+				onStartDirectChat={onStartDirectChat}
 				isLoadingOrgUsers={isLoadingOrgUsers}
 			/>
 
@@ -122,11 +121,12 @@ export function ChatSidebar({
 							})
 							.map((conv) => {
 								const displayName =
-									conv.name ||
+									conv.chatConversationName ||
 									conv.otherParticipantName ||
 									'Conversation';
 								const avatarUrl = conv.otherParticipantAvatar;
-								const isGroup = conv.type === 'GROUP';
+								const isGroup =
+									conv.chatConversationType === 'GROUP';
 								const avatarFallback = isGroup
 									? null
 									: conv.otherParticipantName?.charAt(0) ||
@@ -137,10 +137,12 @@ export function ChatSidebar({
 									</span>
 								);
 								const lastMsgTime = conv.lastMessageAt
-									? new Date(conv.lastMessageAt).toLocaleTimeString(
-										[],
-										{ hour: '2-digit', minute: '2-digit' }
-									)
+									? new Date(
+										conv.lastMessageAt
+									).toLocaleTimeString([], {
+										hour: '2-digit',
+										minute: '2-digit',
+									})
 									: '';
 
 								return (
@@ -148,7 +150,8 @@ export function ChatSidebar({
 										key={conv.chatConversationId}
 										className={cn(
 											'group p-3 rounded-lg cursor-pointer hover:bg-muted transition-colors',
-											selectedConvId === conv.chatConversationId &&
+											selectedConvId ===
+											conv.chatConversationId &&
 											'bg-muted'
 										)}
 										onClick={() =>
@@ -180,6 +183,14 @@ export function ChatSidebar({
 														<p className="text-sm font-medium truncate">
 															{displayName}
 														</p>
+																{conv.isInterOrg && (
+																	<Badge
+																		variant="outline"
+																		className="text-[10px] bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
+																	>
+																		External
+																	</Badge>
+																)}
 														{conv.isMuted && (
 															<BellOff className="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-label="Muted" />
 														)}
@@ -193,9 +204,15 @@ export function ChatSidebar({
 																{lastMsgTime}
 															</span>
 														)}
-														{(conv.unreadCount ?? 0) > 0 && (
-															<Badge variant="default" className="text-[10px] h-4 min-w-4 px-1.5 rounded-full">
-																{conv.unreadCount}
+														{(conv.unreadCount ??
+															0) > 0 && (
+															<Badge
+																variant="default"
+																className="text-[10px] h-4 min-w-4 px-1.5 rounded-full"
+															>
+																{
+																	conv.unreadCount
+																}
 															</Badge>
 														)}
 													</div>
@@ -205,13 +222,24 @@ export function ChatSidebar({
 														{lastMsg}
 													</p>
 													<ChatOptionsMenu
-														conversationId={conv.chatConversationId}
-														isMuted={conv.isMuted === true}
-														isBlocked={conv.isBlocked === true}
-														isGroup={conv.chatConversationType === 'GROUP'}
-														userId={userId}
-														orgId={orgId}
-														variant="sidebar"
+													    conversation={conv}
+													    conversationId={conv.chatConversationId}
+													    isMuted={conv.isMuted}
+													    isBlocked={conv.isBlocked}
+													    userId={userId}
+													    orgId={orgId}
+													    isExternal={conv.isInterOrg === true}
+													    variant="sidebar"
+													    trigger={
+													        <button
+													            type="button"
+													            className="p-0.5 rounded hover:bg-muted transition-colors shrink-0 opacity-0 group-hover:opacity-100"
+													            aria-label="Conversation options"
+													            onClick={(e) => e.stopPropagation()}
+													        >
+													            <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+													        </button>
+													    }
 													/>
 												</div>
 											</div>

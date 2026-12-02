@@ -149,6 +149,14 @@ export default function LoginPage() {
                             Sign up
                         </Link>
                     </div>
+                    <div className="text-center text-sm">
+                        <Link
+                            href="/forgot-password"
+                            className="text-primary hover:underline"
+                        >
+                            Forgot password?
+                        </Link>
+                    </div>
                 </form>
             </CardContent>
         </Card>

@@ -3,7 +3,7 @@ import { getSession } from '@/lib/better-auth';
 import { COOKIE_NAMES } from '@/lib/better-auth';
 import GlobalConfig from '@/global.config';
 
-const publicPaths = ['/login', '/'];
+const publicPaths = ['/login', '/signup', '/forgot-password', '/reset-password', '/'];
 
 const SESSION_COOKIE_NAME = COOKIE_NAMES.SESSION;
 const REFRESH_TOKEN_COOKIE_NAME = COOKIE_NAMES.REFRESH;
@@ -21,6 +21,11 @@ export default async function proxy(request: NextRequest) {
 
     if (pathname.startsWith('/api/') || pathname.startsWith('/_next/')) {
         return NextResponse.next();
+    }
+
+    // Accept the alternate spelling used by other clients.
+    if (pathname === '/forget-password') {
+        return NextResponse.redirect(new URL('/forgot-password', request.url));
     }
 
     const isDummyMode = !GlobalConfig.wowoFeatures.auth;

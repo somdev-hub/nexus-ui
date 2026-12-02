@@ -3,15 +3,36 @@ import axios from 'axios';
 
 const SPRING_BOOT_API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
+type ApiErrorBody = { error?: string; message?: string; description?: string };
+type ForgotPasswordResponse = {
+    message?: string;
+    requiresSelection?: boolean;
+    candidates?: Array<{ id: number; fullName: string; email: string }>;
+};
+
 export async function POST(request: NextRequest) {
     try {
-        const { email } = await request.json();
+        const { email, userId } = await request.json();
         if (!email) return NextResponse.json({ error: 'Email is required' }, { status: 400 });
-        await axios.post(`${SPRING_BOOT_API}/iam/auth/forgot-password`, { email }, { timeout: 30000 });
-        return NextResponse.json({ success: true });
+        const response = await axios.post<ForgotPasswordResponse>(
+            `${SPRING_BOOT_API}/iam/auth/forgot-password`,
+            { email, userId },
+            { timeout: 30000 }
+        );
+        const data = response.data ?? {};
+        return NextResponse.json({
+            success: true,
+            message: data.message,
+            requiresSelection: data.requiresSelection === true,
+            candidates: data.candidates ?? [],
+        });
     } catch (error: unknown) {
         if (axios.isAxiosError(error)) {
-            return NextResponse.json({ error: error.response?.data?.error || 'Request failed' }, { status: error.response?.status || 500 });
+            const data = error.response?.data as ApiErrorBody | undefined;
+            return NextResponse.json(
+                { error: data?.error || data?.message || data?.description || 'Request failed' },
+                { status: error.response?.status || 500 }
+            );
         }
         return NextResponse.json({ error: 'Request failed' }, { status: 500 });
     }

@@ -94,9 +94,16 @@ export async function login(credentials: LoginRequest): Promise<AuthResponse> {
     ]);
 
     if (!response.ok) {
-      const error = await response.json();
-      console.error("[AUTH SERVICE] Login error:", error);
-      throw new Error(error.error || "Login failed");
+      let error: { error?: string; message?: string } = {};
+      try {
+        error = (await response.json()) as { error?: string; message?: string };
+      } catch {
+        // Response body is empty or not valid JSON
+        error = {};
+      }
+      console.error("[AUTH SERVICE] Login error:", error, "status:", response.status);
+      const errorMessage = error.error || error.message || `Login failed (${response.status})`;
+      throw new Error(errorMessage);
     }
 
     const data = await response.json();

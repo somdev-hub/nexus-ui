@@ -121,6 +121,7 @@ export interface CreateConversationPayload {
 export interface CreateMessagePayload {
   chatConversationId: number;
   participantId: number;
+  orgId?: number;
   chatMessageId?: number;
   chatMessageText: string;
   chatMessageType: "TEXT" | "IMAGE" | "VIDEO" | "FILE";
@@ -372,7 +373,8 @@ class ChatApiService {
    */
   async sendMessage(
     payload: CreateMessagePayload,
-    files?: File[]
+    files?: File[],
+    orgId?: number
   ): Promise<ChatMessage> {
     try {
       const formData = new FormData();
@@ -387,8 +389,14 @@ class ChatApiService {
         });
       }
 
+      const params = new URLSearchParams();
+      params.append("participantId", String(payload.participantId));
+      if (orgId) {
+        params.append("orgId", String(orgId));
+      }
+
       const response = await apiClient.post<ChatMessage>(
-        `${this.apiPath}/message/`,
+        `${this.apiPath}/message?${params.toString()}`,
         formData
       );
       console.log("[CHAT API] Sent message:", response.data.chatMessageId);
@@ -519,7 +527,7 @@ class ChatApiService {
   async getOrgUsers(orgId: number): Promise<User[]> {
     try {
       const response = await apiClient.get<User[]>(
-        `/iam/users/get-users-by-org?orgId=${orgId}`
+        `/iam/users/chat-contacts?orgId=${orgId}`
       );
       return response.data || [];
     } catch (error) {

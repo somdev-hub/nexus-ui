@@ -2,12 +2,12 @@
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Ban, Loader2, Send, X } from 'lucide-react';
+import { Ban, Loader2, Send, ShieldAlert, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useChatStore, useChatActions } from '@/store/chat-store';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
 
-export function ChatInput() {
+export function ChatInput({ selectedConvId }: { selectedConvId: number }) {
 	const { userId: userIdStr, orgId: orgIdStr } = useUserMetadata();
 	const userId = userIdStr ? Number(userIdStr) : null;
 	const orgId = orgIdStr ? Number(orgIdStr) : null;
@@ -15,10 +15,13 @@ export function ChatInput() {
 	const isSending = useChatStore((s) => s.isSending);
 	const replyingTo = useChatStore((s) => s.replyingTo);
 	const wsConnected = useChatStore((s) => s.wsConnected);
-	const selectedConvId = useChatStore((s) => s.selectedConvId);
 	const isBlocked = useChatStore((s) => {
-		const conv = s.conversations.find((c) => c.id === s.selectedConvId);
-		return conv?.isMuted === true;
+		const conv = s.conversations.find((c) => c.chatConversationId === selectedConvId);
+		return conv?.isBlocked === true;
+	});
+	const isExternal = useChatStore((s) => {
+		const conv = s.conversations.find((c) => c.chatConversationId === selectedConvId);
+		return conv?.isInterOrg === true;
 	});
 	const actions = useChatActions();
 
@@ -40,7 +43,7 @@ export function ChatInput() {
 	const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
 		if (e.key === 'Enter' && !e.shiftKey) {
 			e.preventDefault();
-			if (selectedConvId && userId && orgId) {
+			if (selectedConvId && userId && orgId && !isExternal) {
 				actions.sendMessage(
 					newMessage,
 					selectedConvId,
@@ -51,6 +54,15 @@ export function ChatInput() {
 			}
 		}
 	};
+
+	if (isExternal) {
+		return (
+			<div className="p-4 border-t bg-muted/30 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+				<ShieldAlert className="h-4 w-4 text-muted-foreground" />
+				You cannot send messages to this external conversation.
+			</div>
+		);
+	}
 
 	if (isBlocked) {
 		return (

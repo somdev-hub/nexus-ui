@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
 import { cn } from '@/lib/utils';
 import { useChatActions, useChatStore, useChatUI } from '@/store/chat-store';
-import type { ChatConversationParticipant } from '@/lib/chat-api';
+import type { ChatConversationParticipant } from '@/components/chat/chat-components/types';
 import { Users, X } from 'lucide-react';
 import { ChatOptionsMenu } from './ChatOptionsMenu';
 
@@ -30,30 +30,33 @@ export function ChatHeader() {
 	const selectedConv = useChatStore((s) => {
 		const convs = s.conversations;
 		return (
-			convs.find((c) => c.chatConversationId === s.selectedConvId) ?? null
+			convs.find((c) => c.chatConversationId === selectedConvId) ?? null
 		);
 	});
+
+	const isExternal = selectedConv?.isInterOrg === true;
+
 	const ui = useChatUI();
 	const actions = useChatActions();
 
 	const displayName =
-		selectedConvDetails?.name ||
-		selectedConv?.name ||
+		selectedConvDetails?.chatConversationName ||
+		selectedConv?.chatConversationName ||
 		selectedConv?.otherParticipantName ||
 		'Conversation';
 	const avatarUrl =
-		selectedConvDetails?.avatar ||
+		selectedConvDetails?.chatConversationAvatar ||
 		selectedConv?.otherParticipantAvatar;
 	const isGroupChat =
-		selectedConvDetails?.type === 'GROUP' ||
-		selectedConv?.type === 'GROUP';
+		selectedConvDetails?.chatConversationType === 'GROUP' ||
+		selectedConv?.chatConversationType === 'GROUP';
 	const avatarFallback = isGroupChat
 		? null
-		: selectedConvDetails?.name?.charAt(0) ||
+		: selectedConvDetails?.chatConversationName?.charAt(0) ||
 		selectedConv?.otherParticipantName?.charAt(0) ||
 		displayName.charAt(0);
 
-	const participants = selectedConvDetails?.participants;
+	const participants = selectedConvDetails?.chatConversationParticipants;
 
 	const getParticipantStatusText = (
 		participants: ChatConversationParticipant[] | undefined,
@@ -113,7 +116,7 @@ export function ChatHeader() {
 				isDetailsOpen ? 'bg-muted/30' : 'cursor-pointer hover:bg-muted/50'
 			)}
 			onClick={() => {
-				if (!isDetailsOpen) {
+				if (!isDetailsOpen && !isExternal) {
 					actions.setIsConversationDetailsOpen(true);
 				}
 			}}
@@ -184,31 +187,38 @@ export function ChatHeader() {
 											Inter-org
 										</Badge>
 									)}
+									{isExternal && (
+										<Badge
+											variant="outline"
+											className="text-[10px] bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
+										>
+											External
+										</Badge>
+									)}
 								</div>
 
 								<p className="text-xs text-muted-foreground truncate">
 									{statusText ||
-										selectedConvDetails?.description ||
+										selectedConvDetails?.chatConversationDescription ||
 										'No status available'}
 								</p>
 							</div>
 							<ChatOptionsMenu
+								conversation={
+									selectedConvDetails || selectedConv
+								}
 								conversationId={
 									selectedConvDetails?.chatConversationId ??
 									selectedConv?.chatConversationId ??
 									selectedConvId ??
 									0
 								}
-								userId={userId ?? 0}
-								orgId={orgId ?? 0}
 								isMuted={isConversationMuted}
 								isBlocked={isConversationBlocked}
-								isGroup={
-									(selectedConvDetails?.chatConversationType ??
-										selectedConv?.chatConversationType) ===
-									'GROUP'
-								}
+								userId={userId}
+								orgId={orgId}
 								variant="header"
+								isExternal={isExternal}
 								onScrollToTop={() => {
 									const scrollArea =
 										document.querySelector(

@@ -20,6 +20,7 @@ import {
     Flag,
     MoreHorizontal,
     Reply,
+    ShieldAlert,
     Trash2
 } from 'lucide-react';
 import {
@@ -34,11 +35,10 @@ interface ChatMessagesRef {
     scrollToMessage: (messageId: number) => void;
 }
 
-export const ChatMessages = forwardRef<ChatMessagesRef, object>(function ChatMessages(_props, ref) {
+export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number }>(function ChatMessages({ selectedConvId }: { selectedConvId: number }, ref) {
     const { userId: userIdStr, orgId: orgIdStr } = useUserMetadata();
     const userId = userIdStr ? Number(userIdStr) : null;
     const orgId = orgIdStr ? Number(orgIdStr) : null;
-    const selectedConvId = useChatStore((s) => s.selectedConvId);
     const messages = useChatStore((s) => s.messages);
     const isLoadingMessages = useChatStore((s) => s.isLoadingMessages);
     const ui = useChatUI();
@@ -46,6 +46,15 @@ export const ChatMessages = forwardRef<ChatMessagesRef, object>(function ChatMes
     const firstUnreadIndex = useChatStore((s) => s.firstUnreadIndex);
     const scrollToMessageId = useChatStore((s) => s.scrollToMessageId);
     const { toast } = useToast();
+
+    const selectedConv = useChatStore((s) => {
+    	const convs = s.conversations;
+    	return (
+    		convs.find((c) => c.chatConversationId === selectedConvId) ?? null
+    	);
+    });
+
+    const isExternal = selectedConv?.isInterOrg === true;
 
     const messageRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
@@ -98,7 +107,15 @@ export const ChatMessages = forwardRef<ChatMessagesRef, object>(function ChatMes
 
     return (
         <ScrollArea data-messages-scroll className="flex-1 min-h-0 p-4">
-            {isLoadingMessages ? (
+            {isExternal ? (
+                <div className="flex flex-col items-center justify-center h-full p-12 text-center">
+                    <ShieldAlert className="h-12 w-12 text-muted-foreground mb-4" />
+                    <h3 className="text-lg font-semibold mb-2">External Conversation</h3>
+                    <p className="text-muted-foreground max-w-sm">
+                        You cannot see messages of this external group/conversation.
+                    </p>
+                </div>
+            ) : isLoadingMessages ? (
                 <div className="space-y-4">
                     {Array.from({ length: 5 }).map((_, i) => (
                         <div
