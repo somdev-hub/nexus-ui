@@ -13,6 +13,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
 import type { ChatMessage } from '@/lib/chat-api';
+import type { UrlPreview } from '@/components/chat/chat-components/types';
+import { MessageLinkPreview, cleanUrl } from './MessageLinkPreview';
 import { cn } from '@/lib/utils';
 import { useChatActions, useChatStore, useChatUI } from '@/store/chat-store';
 import {
@@ -57,6 +59,55 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
     const isExternal = selectedConv?.isInterOrg === true;
 
     const messageRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+
+    // URL regex to detect links in message text
+    const URL_REGEX = /https?:\/\/[^\s<]+/g;
+
+    // Render message text with URLs as clickable links and link previews
+    const renderMessageContent = (
+        text: string,
+        urlPreview?: UrlPreview,
+        onPrimary = false
+    ) => {
+        const parts = text.split(URL_REGEX);
+        const urls = text.match(URL_REGEX) ?? [];
+        const elements: React.ReactNode[] = [];
+
+        parts.forEach((part, i) => {
+            if (part) {
+                elements.push(<span key={`text-${i}`}>{part}</span>);
+            }
+            if (urls[i]) {
+                const preview =
+                    urlPreview &&
+                    cleanUrl(urlPreview.url) === cleanUrl(urls[i])
+                        ? urlPreview
+                        : undefined;
+                elements.push(
+                    <span
+                        key={`url-${i}`}
+                        className={cn(
+                            'cursor-pointer break-all transition-colors',
+                            onPrimary
+                                ? 'text-sky-100 hover:text-white'
+                                : 'text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300'
+                        )}
+                    >
+                        {urls[i]}
+                    </span>
+                );
+                if (preview || i === 0) {
+                    elements.push(
+                        <div key={`preview-${i}`} className="mt-2">
+                            <MessageLinkPreview url={urls[i]} preview={preview} />
+                        </div>
+                    );
+                }
+            }
+        });
+
+        return elements;
+    };
 
     useEffect(() => {
         if (scrollToMessageId) {
@@ -150,6 +201,9 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
                             index === firstUnreadIndex &&
                             firstUnreadIndex !== -1;
                         const isMe = participant?.participantId === userId;
+                        const hasLink = /https?:\/\//.test(
+                            msg.chatMessageText || ''
+                        );
                         return (
                             <div
                                 key={msg.chatMessageId}
@@ -174,7 +228,7 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
                                 {!msg.chatConversationParticipant ? (
                                     <div className="flex justify-center">
                                         <span className="text-xs text-muted-foreground italic px-3 py-1">
-                                            {msg.chatMessageText}
+                                            {renderMessageContent(msg.chatMessageText || '', msg.urlPreview)}
                                         </span>
                                     </div>
                                 ) : msg.deletedForEveryone ||
@@ -226,7 +280,7 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
                                 ) : msg.isDeleted ? (
                                     <div className="flex justify-center">
                                         <span className="text-xs text-muted-foreground italic px-3 py-1">
-                                            {msg.chatMessageText}
+                                            {renderMessageContent(msg.chatMessageText || '', msg.urlPreview)}
                                         </span>
                                     </div>
                                 ) : (
@@ -258,7 +312,9 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
                                         </Avatar>
                                         <div
                                             className={cn(
-                                                'max-w-[70%]',
+                                                hasLink
+                                                    ? 'max-w-[70%] sm:max-w-[22rem]'
+                                                    : 'max-w-[70%]',
                                                 isMe
                                                     ? 'items-end'
                                                     : 'items-start'
@@ -381,7 +437,7 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
                                                 )}
                                             >
                                                 <p className="text-sm whitespace-pre-wrap">
-                                                    {msg.chatMessageText}
+                                                    {renderMessageContent(msg.chatMessageText || '', msg.urlPreview, isMe)}
                                                 </p>
                                             </div>
                                             <div className="flex items-center gap-2 text-xs text-muted-foreground">

@@ -68,6 +68,15 @@ export interface CreateConversationPayload {
   }>;
 }
 
+export interface UrlPreview {
+  url: string;
+  title?: string;
+  description?: string;
+  image?: string;
+  siteName?: string;
+  fetchedAt?: string;
+}
+
 export interface ChatMessage {
   chatMessageId: number;
   chatMessageText?: string;
@@ -101,6 +110,7 @@ export interface ChatMessage {
   isOwn?: boolean;
   status?: "sent" | "delivered" | "received" | "read";
   attachments?: ChatMessageAttachment[];
+  urlPreview?: UrlPreview;
 }
 
 export interface ChatConversationParticipant {

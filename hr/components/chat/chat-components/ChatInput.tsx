@@ -40,18 +40,21 @@ export function ChatInput({ selectedConvId }: { selectedConvId: number }) {
 		}
 	};
 
+	const handleSend = () => {
+		if (!selectedConvId || !userId || !orgId || isExternal) return;
+		actions.sendMessage(
+			newMessage,
+			selectedConvId,
+			userId,
+			orgId,
+			replyingTo
+		);
+	};
+
 	const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
 		if (e.key === 'Enter' && !e.shiftKey) {
 			e.preventDefault();
-			if (selectedConvId && userId && orgId && !isExternal) {
-				actions.sendMessage(
-					newMessage,
-					selectedConvId,
-					userId,
-					orgId,
-					replyingTo
-				);
-			}
+			handleSend();
 		}
 	};
 
@@ -110,17 +113,7 @@ export function ChatInput({ selectedConvId }: { selectedConvId: number }) {
 					className="flex-1"
 				/>
 				<Button
-					onClick={() => {
-						if (selectedConvId && userId && orgId) {
-							actions.sendMessage(
-								newMessage,
-								selectedConvId,
-								userId,
-								orgId,
-								replyingTo
-							);
-						}
-					}}
+					onClick={handleSend}
 					disabled={!newMessage.trim() || isSending}
 				>
 					{isSending ? (

@@ -72,6 +72,16 @@ export interface ChatMessage {
     participantName: string;
     participantAvatar?: string;
   }>;
+  urlPreview?: UrlPreview;
+}
+
+export interface UrlPreview {
+  url: string;
+  title?: string;
+  description?: string;
+  image?: string;
+  siteName?: string;
+  fetchedAt?: string;
 }
 
 export interface ChatConversation {
@@ -367,6 +377,22 @@ class ChatApiService {
   /**
    * MESSAGES
    */
+
+  /****
+   * Fetch link preview (Open Graph metadata) for a URL
+   */
+  async getLinkPreview(url: string): Promise<UrlPreview> {
+    try {
+      const response = await apiClient.get<UrlPreview>(
+        `${CHAT_V2_PATH}/link-preview?url=${encodeURIComponent(url)}`
+      );
+      console.log("[CHAT API] Fetched link preview:", response.data);
+      return response.data;
+    } catch (error) {
+      console.error("[CHAT API] Error fetching link preview:", error);
+      throw error;
+    }
+  }
 
   /**
    * Send message via REST (fallback if WebSocket fails)

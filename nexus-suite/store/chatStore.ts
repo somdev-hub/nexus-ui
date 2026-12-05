@@ -4,6 +4,7 @@ import type {
     ChatMessage,
     CreateConversationPayload,
     User,
+    UrlPreview,
 } from '@/types/chat';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -212,7 +213,8 @@ interface ChatState {
         convId: number,
         userId: number,
         orgId: number,
-        replyingTo: ChatMessage | null
+        replyingTo: ChatMessage | null,
+        urlPreview?: UrlPreview
     ) => Promise<void>;
     connectWebSocket: (userId: number, orgId: number) => Promise<void>;
     disconnectWebSocket: () => void;
@@ -757,7 +759,14 @@ export const useChatStore = create<ChatState>()(
                 }
             },
 
-            sendMessage: async (text, convId, userId, orgId, replyingTo) => {
+            sendMessage: async (
+                text: string,
+                convId: number,
+                userId: number,
+                orgId: number,
+                replyingTo: ChatMessage | null,
+                urlPreview?: UrlPreview
+            ) => {
                 set({ isSending: true });
                 try {
                     const msg = await chatService.sendMessage(
@@ -775,6 +784,7 @@ export const useChatStore = create<ChatState>()(
                             ...(replyingTo && {
                                 chatMessageId: replyingTo.chatMessageId,
                             }),
+                            ...(urlPreview && { urlPreview }),
                         },
                         undefined,
                         orgId

@@ -43,6 +43,15 @@ export interface ChatConversationParticipant {
     orgType?: string;
 }
 
+export interface UrlPreview {
+    url: string;
+    title?: string;
+    description?: string;
+    image?: string;
+    siteName?: string;
+    fetchedAt?: string;
+}
+
 export interface ChatMessage {
     chatMessageId: number;
     chatMessageText?: string;
@@ -67,6 +76,7 @@ export interface ChatMessage {
     pinnedAt?: string;
     pinnedBy?: number;
     repliedToMessageId?: number;
+    urlPreview?: UrlPreview;
 }
 
 export interface ChatConversation {

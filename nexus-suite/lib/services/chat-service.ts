@@ -10,6 +10,7 @@ import type {
     ChatMessageAttachment,
     CreateConversationPayload,
     CreateMessagePayload,
+    UrlPreview,
     User,
     WsConversationEvent,
     WsMessageDeletedEvent,
@@ -244,6 +245,18 @@ class ChatApiService {
                 '[CHAT API] Error marking conversation as viewed:',
                 error
             );
+            throw error;
+        }
+    }
+
+    async getLinkPreview(url: string): Promise<UrlPreview> {
+        try {
+            const response = await apiClient.get<UrlPreview>(
+                `${this.apiPath}/link-preview?url=${encodeURIComponent(url)}`
+            );
+            return response.data;
+        } catch (error) {
+            console.error('[CHAT API] Error fetching link preview:', error);
             throw error;
         }
     }
