@@ -15,9 +15,19 @@ import { useUserMetadata } from '@/hooks/use-user-metadata';
 import type { ChatMessage } from '@/lib/chat-api';
 import type { UrlPreview } from '@/components/chat/chat-components/types';
 import { MessageLinkPreview, cleanUrl } from './MessageLinkPreview';
+import { MentionChip } from './MentionChip';
+import { ParticipantHoverCard } from './ParticipantHoverCard';
+import { formatChatDateLabel, isSameDay } from '@/lib/chat-date';
+import {
+    splitTextByMentions,
+    buildMentionNames,
+    isMentionOf,
+    findMentionParticipant,
+} from '@/lib/chat-mentions';
 import { cn } from '@/lib/utils';
 import { useChatActions, useChatStore, useChatUI } from '@/store/chat-store';
 import {
+    ArrowDown,
     Copy,
     Flag,
     MoreHorizontal,
@@ -31,6 +41,7 @@ import {
     useEffect,
     useImperativeHandle,
     useRef,
+    useState,
 } from 'react';
 
 interface ChatMessagesRef {
@@ -57,11 +68,74 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
     });
 
     const isExternal = selectedConv?.isInterOrg === true;
+    const isBlocked = selectedConv?.isBlocked === true;
+
+    const selectedConvDetails = useChatStore((s) => s.selectedConvDetails);
 
     const messageRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+
+    const getViewport = useCallback((): HTMLElement | null => {
+        return (
+            scrollContainerRef.current?.querySelector<HTMLElement>(
+                '[data-radix-scroll-area-viewport]'
+            ) ?? null
+        );
+    }, []);
+
+    const scrollToBottom = useCallback(
+        (behavior: ScrollBehavior = 'smooth') => {
+            const viewport = getViewport();
+            if (viewport) {
+                viewport.scrollTo({ top: viewport.scrollHeight, behavior });
+            }
+        },
+        [getViewport]
+    );
+
+    // Show the jump-to-latest arrow whenever the viewport is scrolled away
+    // from the bottom. The scroll event also fires for programmatic scrolls,
+    // so the arrow hides again after scrolling down.
+    useEffect(() => {
+        const viewport = getViewport();
+        if (!viewport) return;
+
+        const update = () => {
+            const distanceFromBottom =
+                viewport.scrollHeight -
+                viewport.scrollTop -
+                viewport.clientHeight;
+            setShowScrollToBottom(distanceFromBottom > 80);
+        };
+
+        update();
+        viewport.addEventListener('scroll', update, { passive: true });
+        const observer = new ResizeObserver(update);
+        observer.observe(viewport);
+
+        return () => {
+            viewport.removeEventListener('scroll', update);
+            observer.disconnect();
+        };
+    }, [getViewport]);
 
     // URL regex to detect links in message text
     const URL_REGEX = /https?:\/\/[^\s<]+/g;
+
+    // Names that should be highlighted when rendered as '@Name'.
+    // Mentions only apply to group conversations. Both full names and first
+    // names are included, so a mention trimmed to '@John' still renders.
+    const mentionParticipants =
+        selectedConvDetails?.chatConversationType === 'GROUP'
+            ? selectedConvDetails.chatConversationParticipants ?? []
+            : [];
+    const mentionNames = buildMentionNames(mentionParticipants);
+
+    // Name of the current user, used to flag mentions of them in red.
+    const myMentionName =
+        mentionParticipants.find((p) => p.participantId === userId)
+            ?.participantName ?? null;
 
     // Render message text with URLs as clickable links and link previews
     const renderMessageContent = (
@@ -75,7 +149,31 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
 
         parts.forEach((part, i) => {
             if (part) {
-                elements.push(<span key={`text-${i}`}>{part}</span>);
+                splitTextByMentions(part, mentionNames).forEach(
+                    (piece, j) => {
+                        const isMyMention =
+                            piece.type === 'mention' &&
+                            isMentionOf(piece.value, [myMentionName]);
+                        elements.push(
+                            piece.type === 'mention' ? (
+                                <MentionChip
+                                    key={`mention-${i}-${j}`}
+                                    label={piece.value}
+                                    participant={findMentionParticipant(
+                                        piece.value,
+                                        mentionParticipants
+                                    )}
+                                    isOwnMention={isMyMention}
+                                    onPrimary={onPrimary}
+                                />
+                            ) : (
+                                <span key={`text-${i}-${j}`}>
+                                    {piece.value}
+                                </span>
+                            )
+                        );
+                    }
+                );
             }
             if (urls[i]) {
                 const preview =
@@ -84,8 +182,11 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
                         ? urlPreview
                         : undefined;
                 elements.push(
-                    <span
+                    <a
                         key={`url-${i}`}
+                        href={cleanUrl(urls[i])}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className={cn(
                             'cursor-pointer break-all transition-colors',
                             onPrimary
@@ -94,7 +195,7 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
                         )}
                     >
                         {urls[i]}
-                    </span>
+                    </a>
                 );
                 if (preview || i === 0) {
                     elements.push(
@@ -157,13 +258,25 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
     }));
 
     return (
-        <ScrollArea data-messages-scroll className="flex-1 min-h-0 p-4">
-            {isExternal ? (
+        <div ref={scrollContainerRef} className="relative flex-1 min-h-0">
+            <ScrollArea data-messages-scroll className="h-full p-4">
+                {isExternal ? (
                 <div className="flex flex-col items-center justify-center h-full p-12 text-center">
                     <ShieldAlert className="h-12 w-12 text-muted-foreground mb-4" />
                     <h3 className="text-lg font-semibold mb-2">External Conversation</h3>
                     <p className="text-muted-foreground max-w-sm">
                         You cannot see messages of this external group/conversation.
+                    </p>
+                </div>
+            ) : isBlocked ? (
+                <div className="flex flex-col items-center justify-center h-full p-12 text-center">
+                    <ShieldAlert className="h-12 w-12 text-muted-foreground mb-4" />
+                    <h3 className="text-lg font-semibold mb-2">
+                        Conversation blocked
+                    </h3>
+                    <p className="text-muted-foreground max-w-sm">
+                        You blocked this conversation. Unblock it from the
+                        conversation options to view and send messages.
                     </p>
                 </div>
             ) : isLoadingMessages ? (
@@ -201,9 +314,48 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
                             index === firstUnreadIndex &&
                             firstUnreadIndex !== -1;
                         const isMe = participant?.participantId === userId;
+                        // Sender avatar; hovering someone else's avatar shows
+                        // the same participant card as mentions.
+                        const renderAvatar = (extraClassName?: string) => {
+                            const avatar = (
+                                <Avatar
+                                    className={cn(
+                                        'h-8 w-8 shrink-0',
+                                        extraClassName
+                                    )}
+                                >
+                                    <AvatarImage
+                                        src={participant?.participantAvatar}
+                                    />
+                                    <AvatarFallback>
+                                        {(
+                                            participant?.participantName || '?'
+                                        ).charAt(0)}
+                                    </AvatarFallback>
+                                </Avatar>
+                            );
+                            if (!participant || isMe) return avatar;
+                            return (
+                                <ParticipantHoverCard
+                                    participant={participant}
+                                    side="top"
+                                    align="start"
+                                    triggerClassName="shrink-0"
+                                >
+                                    {avatar}
+                                </ParticipantHoverCard>
+                            );
+                        };
                         const hasLink = /https?:\/\//.test(
                             msg.chatMessageText || ''
                         );
+                        const sentAt = new Date(msg.sentAt);
+                        const previousSentAt =
+                            index > 0
+                                ? new Date(messages[index - 1].sentAt)
+                                : null;
+                        const showDateDivider =
+                            !previousSentAt || !isSameDay(previousSentAt, sentAt);
                         return (
                             <div
                                 key={msg.chatMessageId}
@@ -216,6 +368,13 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
                                 }}
                                 className="space-y-2"
                             >
+                                {showDateDivider && (
+                                    <div className="flex items-center justify-center py-2">
+                                        <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm">
+                                            {formatChatDateLabel(sentAt)}
+                                        </span>
+                                    </div>
+                                )}
                                 {showNewDivider && (
                                     <div className="flex items-center gap-2 py-2">
                                         <div className="flex-1 h-px bg-border" />
@@ -242,16 +401,7 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
                                                 : 'flex-row'
                                         )}
                                     >
-                                        <Avatar className="h-8 w-8 shrink-0 opacity-50">
-                                            <AvatarImage
-                                                src={
-                                                    participant?.participantAvatar
-                                                }
-                                            />
-                                            <AvatarFallback>
-                                                {(participant?.participantName || '?').charAt(0)}
-                                            </AvatarFallback>
-                                        </Avatar>
+                                        {renderAvatar('opacity-50')}
                                         <div
                                             className={cn(
                                                 'max-w-[70%]',
@@ -300,20 +450,11 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
                                             actions.setHoveredMessageId(null)
                                         }
                                     >
-                                        <Avatar className="h-8 w-8 shrink-0">
-                                            <AvatarImage
-                                                src={
-                                                    participant?.participantAvatar
-                                                }
-                                            />
-                                            <AvatarFallback>
-                                                {(participant?.participantName || '?').charAt(0)}
-                                            </AvatarFallback>
-                                        </Avatar>
+                                        {renderAvatar()}
                                         <div
                                             className={cn(
                                                 hasLink
-                                                    ? 'max-w-[70%] sm:max-w-[22rem]'
+                                                    ? 'max-w-[70%] sm:max-w-88'
                                                     : 'max-w-[70%]',
                                                 isMe
                                                     ? 'items-end'
@@ -450,10 +591,41 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
                                                 {msg.isEdited && <span className="italic">(edited)</span>}
                                                 {isOwn(msg, userId) && (
                                                     <span>
-                                                        {msg.chatMessageStatus === 'SENT' && '✓'}
-                                                        {msg.chatMessageStatus === 'DELIVERED' && '✓✓'}
-                                                        {msg.chatMessageStatus === 'RECEIVED' && '✓✓'}
-                                                        {msg.chatMessageStatus === 'PARTIALLY_RECEIVED' && '✓✓'}
+                                                        {(() => {
+                                                            const recipientCount =
+                                                                (
+                                                                    selectedConvDetails?.chatConversationParticipants ??
+                                                                    []
+                                                                ).filter(
+                                                                    (p) =>
+                                                                        p.participantId !==
+                                                                        msg
+                                                                            .chatConversationParticipant
+                                                                            ?.participantId
+                                                                ).length;
+                                                            const seenCount =
+                                                                msg
+                                                                    .messageSeenByList
+                                                                    ?.length ??
+                                                                0;
+                                                            const allSeen =
+                                                                recipientCount > 0 &&
+                                                                seenCount >=
+                                                                    recipientCount;
+                                                            if (allSeen) {
+                                                                return '✓✓';
+                                                            }
+                                                            if (
+                                                                seenCount > 0 ||
+                                                                msg.chatMessageStatus ===
+                                                                    'DELIVERED' ||
+                                                                msg.chatMessageStatus ===
+                                                                    'RECEIVED'
+                                                            ) {
+                                                                return '✓✓';
+                                                            }
+                                                            return '✓';
+                                                        })()}
                                                     </span>
                                                 )}
                                             </div>
@@ -465,7 +637,20 @@ export const ChatMessages = forwardRef<ChatMessagesRef, { selectedConvId: number
                     })}
                 </div>
             )}
-        </ScrollArea>
+            </ScrollArea>
+            {showScrollToBottom && !isExternal && !isLoadingMessages && (
+                <Button
+                    type="button"
+                    size="icon"
+                    variant="secondary"
+                    onClick={() => scrollToBottom('smooth')}
+                    className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 h-9 w-9 cursor-pointer rounded-full border shadow-md"
+                    aria-label="Scroll to latest messages"
+                >
+                    <ArrowDown className="h-4 w-4" />
+                </Button>
+            )}
+        </div>
     );
 });
 

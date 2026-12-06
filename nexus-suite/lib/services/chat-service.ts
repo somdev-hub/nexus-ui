@@ -8,6 +8,7 @@ import type {
     ChatConversation,
     ChatMessage,
     ChatMessageAttachment,
+    ChatUserDetails,
     CreateConversationPayload,
     CreateMessagePayload,
     UrlPreview,
@@ -26,6 +27,12 @@ const CHAT_V2_PATH = '/iam/chat/v2';
 
 class ChatApiService {
     private readonly apiPath = CHAT_V2_PATH;
+    // Session-scoped cache so hovering the same person repeatedly does not
+    // re-query IAM.
+    private readonly userDetailsCache = new Map<
+        number,
+        Promise<ChatUserDetails>
+    >();
 
     async createConversation(
         payload: Omit<CreateConversationPayload, 'chatConversationAvatar'>,
@@ -639,6 +646,22 @@ class ChatApiService {
         }
     }
 
+    /** Live IAM profile (role, organization, avatar) for the chat hover card. */
+    async getUserDetails(userId: number): Promise<ChatUserDetails> {
+        const cached = this.userDetailsCache.get(userId);
+        if (cached) return cached;
+
+        const request = apiClient
+            .get<ChatUserDetails>(`/iam/users/get-user?userId=${userId}`)
+            .then((response) => response.data)
+            .catch((error) => {
+                this.userDetailsCache.delete(userId);
+                throw error;
+            });
+        this.userDetailsCache.set(userId, request);
+        return request;
+    }
+
     async getOrgUsers(orgId: number): Promise<User[]> {
         try {
             const response = await apiClient.get<User[]>(
@@ -815,6 +838,7 @@ class ChatApiService {
                         messageId: evt.messageId,
                         status: evt.status,
                         conversationId: evt.conversationId,
+                        participantId: evt.participantId,
                     });
                 }
             }

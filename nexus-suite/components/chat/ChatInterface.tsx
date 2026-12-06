@@ -91,6 +91,13 @@ export function ChatInterface({
 		return () => clearInterval(interval);
 	}, [ui.wsConnected, userId, actions]);
 
+	// Live presence updates for the open conversation
+	useEffect(() => {
+		if (!ui.wsConnected || !userId) return;
+		const cleanup = actions.subscribeToPresence();
+		return cleanup;
+	}, [ui.wsConnected, userId, actions]);
+
 	// Scroll to bottom on new messages
 	useEffect(() => {
 		messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });

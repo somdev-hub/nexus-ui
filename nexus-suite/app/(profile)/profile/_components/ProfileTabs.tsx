@@ -1,13 +1,15 @@
 'use client';
 
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Users, DollarSign, Clock, ClipboardList, Wallet } from 'lucide-react';
+import { useState } from 'react';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Users, DollarSign, Clock, ClipboardList, Wallet, FileText } from 'lucide-react';
 import type { UserProfile } from '@/lib/services/user-profile-service';
 import { ProfileDataTab } from './ProfileDataTab';
 import { CompensationTab } from './CompensationTab';
 import { AttendanceTab } from './AttendanceTab';
 import { LeaveTab } from './LeaveTab';
 import { PayoutsTab } from './PayoutsTab';
+import { HrRequestsTab } from './HrRequestsTab';
 
 type ProfileTabsProps = {
     profile: UserProfile;
@@ -26,8 +28,10 @@ export function ProfileTabs({
     displayOrgType,
     displayDefaultCurrency,
 }: ProfileTabsProps) {
+    const [activeTab, setActiveTab] = useState('profile');
+
     return (
-        <Tabs defaultValue="profile">
+        <Tabs value={activeTab} onValueChange={setActiveTab} defaultValue="profile">
             <TabsList className="w-full">
                 <TabsTrigger value="profile" className="flex-1">
                     <Users className="w-4 h-4 mr-2" />
@@ -49,6 +53,10 @@ export function ProfileTabs({
                     <ClipboardList className="w-4 h-4 mr-2" />
                     Leave Data
                 </TabsTrigger>
+                <TabsTrigger value="hr-requests" className="flex-1">
+                    <FileText className="w-4 h-4 mr-2" />
+                    HR Requests
+                </TabsTrigger>
             </TabsList>
             <ProfileDataTab
                 profile={profile}
@@ -62,6 +70,9 @@ export function ProfileTabs({
             <PayoutsTab profile={profile} />
             <AttendanceTab profile={profile} />
             <LeaveTab profile={profile} />
+            <TabsContent value="hr-requests" className="space-y-4">
+                <HrRequestsTab />
+            </TabsContent>
         </Tabs>
     );
 }

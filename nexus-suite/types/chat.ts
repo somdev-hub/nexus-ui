@@ -137,6 +137,7 @@ export interface CreateMessagePayload {
     chatMessageType: 'TEXT' | 'IMAGE' | 'VIDEO' | 'FILE' | 'SYSTEM';
     chatMessageAttachmentList: ChatMessageAttachment[];
     clientMessageId?: string;
+    mentionedParticipantIds?: number[];
 }
 
 export interface User {
@@ -148,6 +149,21 @@ export interface User {
     role?: string;
     address?: string;
     phone?: string;
+    orgId?: number;
+    orgName?: string;
+    orgType?: string;
+}
+
+/** Live user profile returned by IAM, used to enrich the chat hover card. */
+export interface ChatUserDetails {
+    id: number;
+    name: string;
+    email?: string;
+    role?: string;
+    department?: string;
+    phone?: string;
+    address?: string;
+    profilePhoto?: string;
     orgId?: number;
     orgName?: string;
     orgType?: string;
@@ -201,6 +217,7 @@ export interface WsStatusUpdateEvent {
     messageId: number;
     status: ChatMessage['chatMessageStatus'];
     conversationId?: number;
+    participantId?: number;
 }
 
 export interface WsMessageDeletedEvent {

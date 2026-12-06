@@ -1,10 +1,29 @@
 'use client';
 
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+	filterMentionCandidates,
+	findMentionedParticipantIds,
+	firstNameOf,
+	getActiveMention,
+	insertMention,
+	mentionIdsFromRanges,
+	splitTextByMentionRanges,
+	updateMentionRanges,
+	validateMentionRanges,
+	type ActiveMention,
+	type MentionRange,
+} from '@/lib/chat-mentions';
+import { cn } from '@/lib/utils';
 import { Ban, Loader2, Send, ShieldAlert, X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
-import { useChatStore, useChatActions } from '@/store/chat-store';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+	useChatStore,
+	useChatActions,
+	useSelectedConvDetails,
+} from '@/store/chat-store';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
 
 export function ChatInput({ selectedConvId }: { selectedConvId: number }) {
@@ -15,6 +34,7 @@ export function ChatInput({ selectedConvId }: { selectedConvId: number }) {
 	const isSending = useChatStore((s) => s.isSending);
 	const replyingTo = useChatStore((s) => s.replyingTo);
 	const wsConnected = useChatStore((s) => s.wsConnected);
+	const selectedConvDetails = useSelectedConvDetails();
 	const isBlocked = useChatStore((s) => {
 		const conv = s.conversations.find((c) => c.chatConversationId === selectedConvId);
 		return conv?.isBlocked === true;
@@ -23,9 +43,60 @@ export function ChatInput({ selectedConvId }: { selectedConvId: number }) {
 		const conv = s.conversations.find((c) => c.chatConversationId === selectedConvId);
 		return conv?.isInterOrg === true;
 	});
+	const isGroup = useChatStore((s) => {
+		const conv = s.conversations.find((c) => c.chatConversationId === selectedConvId);
+		return (
+			(conv?.chatConversationType ??
+				s.selectedConvDetails?.chatConversationType) === 'GROUP'
+		);
+	});
 	const actions = useChatActions();
 
 	const inputRef = useRef<HTMLInputElement>(null);
+	const mirrorRef = useRef<HTMLDivElement>(null);
+	const [activeMention, setActiveMention] = useState<ActiveMention | null>(
+		null
+	);
+	const [highlightedIndex, setHighlightedIndex] = useState(0);
+	// Mentions inserted from the list, tracked so they keep pointing at the
+	// participant even when the displayed name is shortened.
+	const [mentionRanges, setMentionRanges] = useState<MentionRange[]>([]);
+
+	// Members that can be tagged in this group (never yourself).
+	const mentionCandidates = useMemo(() => {
+		const participants =
+			selectedConvDetails?.chatConversationParticipants ?? [];
+		return participants.filter(
+			(p) =>
+				p.participantId !== userId &&
+				p.chatParticipantStatus !== 'LEFT' &&
+				!!p.participantName
+		);
+	}, [selectedConvDetails, userId]);
+
+	const suggestions = useMemo(() => {
+		if (!isGroup || !activeMention) return [];
+		return filterMentionCandidates(mentionCandidates, activeMention.query);
+	}, [isGroup, activeMention, mentionCandidates]);
+
+	// Ranges that still resolve against the current text and members.
+	const activeMentionRanges = useMemo(() => {
+		const knownIds = new Set(
+			mentionCandidates.map((p) => p.participantId)
+		);
+		return validateMentionRanges(newMessage, mentionRanges).filter(
+			(range) => knownIds.has(range.participantId)
+		);
+	}, [newMessage, mentionRanges, mentionCandidates]);
+
+	// Keep the styled text overlay aligned when the input scrolls horizontally.
+	const syncMirrorScroll = () => {
+		const input = inputRef.current;
+		const mirror = mirrorRef.current;
+		if (input && mirror) {
+			mirror.scrollLeft = input.scrollLeft;
+		}
+	};
 
 	useEffect(() => {
 		if (replyingTo) {
@@ -34,24 +105,169 @@ export function ChatInput({ selectedConvId }: { selectedConvId: number }) {
 	}, [replyingTo]);
 
 	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		actions.setNewMessage(e.target.value);
+		const value = e.target.value;
+		actions.setNewMessage(value);
+		setMentionRanges((prev) =>
+			updateMentionRanges(prev, newMessage, value)
+		);
+		if (isGroup) {
+			const caret = e.target.selectionStart ?? value.length;
+			setActiveMention(getActiveMention(value, caret));
+			setHighlightedIndex(0);
+		} else if (activeMention) {
+			setActiveMention(null);
+		}
 		if (wsConnected && selectedConvId && userId) {
 			actions.sendTypingIndicator(selectedConvId, userId, true);
 		}
+		requestAnimationFrame(syncMirrorScroll);
+	};
+
+	const selectSuggestion = (
+		candidate: (typeof mentionCandidates)[number]
+	) => {
+		if (!activeMention) return;
+		const input = inputRef.current;
+		const caret = input?.selectionStart ?? newMessage.length;
+		const result = insertMention(
+			newMessage,
+			activeMention,
+			caret,
+			candidate.participantName
+		);
+		const range: MentionRange = {
+			participantId: candidate.participantId,
+			participantName: candidate.participantName,
+			start: activeMention.start,
+			end: activeMention.start + 1 + candidate.participantName.length,
+		};
+		setMentionRanges((prev) =>
+			updateMentionRanges(prev, newMessage, result.value)
+				.filter(
+					(existing) =>
+						existing.end <= range.start ||
+						existing.start >= range.end
+				)
+				.concat(range)
+		);
+		actions.setNewMessage(result.value);
+		setActiveMention(null);
+		setHighlightedIndex(0);
+		requestAnimationFrame(() => {
+			input?.focus();
+			input?.setSelectionRange(result.caret, result.caret);
+			syncMirrorScroll();
+		});
 	};
 
 	const handleSend = () => {
 		if (!selectedConvId || !userId || !orgId || isExternal) return;
+		const mentionedParticipantIds = isGroup
+			? [
+					...new Set([
+						...mentionIdsFromRanges(activeMentionRanges),
+						...findMentionedParticipantIds(
+							newMessage,
+							mentionCandidates
+						),
+					]),
+			  ]
+			: [];
+		setActiveMention(null);
+		setMentionRanges([]);
 		actions.sendMessage(
 			newMessage,
 			selectedConvId,
 			userId,
 			orgId,
-			replyingTo
+			replyingTo,
+			undefined,
+			mentionedParticipantIds
 		);
 	};
 
+	/**
+	 * Teams-like trimming: pressing backspace right after a full-name mention
+	 * drops the last name (`@John Doe` -> `@John`) while keeping the mention.
+	 */
+	const trimMentionOnBackspace = (
+		e: React.KeyboardEvent<HTMLInputElement>
+	): boolean => {
+		if (!isGroup || activeMentionRanges.length === 0) return false;
+		const input = inputRef.current;
+		if (!input) return false;
+		const caret = input.selectionStart ?? 0;
+		if (caret !== (input.selectionEnd ?? 0)) return false;
+
+		const range = [...activeMentionRanges]
+			.sort((a, b) => a.end - b.end)
+			.find(
+				(candidate) =>
+					candidate.end === caret ||
+					(candidate.end + 1 === caret &&
+						newMessage[candidate.end] === ' ')
+			);
+		if (!range) return false;
+
+		const first = firstNameOf(range.participantName);
+		const typed = newMessage.slice(range.start + 1, range.end);
+		if (typed.length <= first.length) return false;
+
+		e.preventDefault();
+		const nextValue =
+			newMessage.slice(0, range.start) +
+			`@${first}` +
+			newMessage.slice(range.end);
+		const nextCaret =
+			range.start +
+			1 +
+			first.length +
+			(newMessage[range.end] === ' ' ? 1 : 0);
+		actions.setNewMessage(nextValue);
+		setMentionRanges((prev) =>
+			updateMentionRanges(prev, newMessage, nextValue)
+		);
+		setActiveMention(null);
+		requestAnimationFrame(() => {
+			input.focus();
+			input.setSelectionRange(nextCaret, nextCaret);
+			syncMirrorScroll();
+		});
+		return true;
+	};
+
 	const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+		if (suggestions.length > 0) {
+			if (e.key === 'ArrowDown') {
+				e.preventDefault();
+				setHighlightedIndex((i) => (i + 1) % suggestions.length);
+				return;
+			}
+			if (e.key === 'ArrowUp') {
+				e.preventDefault();
+				setHighlightedIndex(
+					(i) => (i - 1 + suggestions.length) % suggestions.length
+				);
+				return;
+			}
+			if (e.key === 'Enter' || e.key === 'Tab') {
+				e.preventDefault();
+				selectSuggestion(
+					suggestions[
+						Math.min(highlightedIndex, suggestions.length - 1)
+					]
+				);
+				return;
+			}
+			if (e.key === 'Escape') {
+				e.preventDefault();
+				setActiveMention(null);
+				return;
+			}
+		}
+		if (e.key === 'Backspace' && trimMentionOnBackspace(e)) {
+			return;
+		}
 		if (e.key === 'Enter' && !e.shiftKey) {
 			e.preventDefault();
 			handleSend();
@@ -103,15 +319,83 @@ export function ChatInput({ selectedConvId }: { selectedConvId: number }) {
 				</div>
 			)}
 			<div className="p-3 border-t flex gap-2">
-				<Input
-					ref={inputRef}
-					placeholder="Type a message..."
-					value={newMessage}
-					onChange={handleChange}
-					onKeyDown={handleKeyDown}
-					disabled={isSending}
-					className="flex-1"
-				/>
+				<div className="relative flex-1">
+					{suggestions.length > 0 && (
+						<div
+							role="listbox"
+							aria-label="Tag a group member"
+							className="absolute bottom-full left-0 right-0 z-30 mb-2 max-h-56 overflow-y-auto rounded-md border bg-popover p-1 shadow-md"
+						>
+							{suggestions.map((participant, index) => (
+								<button
+									key={participant.participantId}
+									type="button"
+									role="option"
+									aria-selected={index === highlightedIndex}
+									onMouseDown={(e) => e.preventDefault()}
+									onMouseEnter={() => setHighlightedIndex(index)}
+									onClick={() => selectSuggestion(participant)}
+									className={cn(
+										'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm transition-colors',
+										index === highlightedIndex &&
+											'bg-accent text-accent-foreground'
+									)}
+								>
+									<Avatar className="h-6 w-6 shrink-0">
+										<AvatarImage
+											src={participant.participantAvatar}
+										/>
+										<AvatarFallback className="text-[10px]">
+											{participant.participantName.charAt(0)}
+										</AvatarFallback>
+									</Avatar>
+									<span className="truncate">
+										{participant.participantName}
+									</span>
+								</button>
+							))}
+						</div>
+					)}
+					{newMessage && (
+						<div
+							ref={mirrorRef}
+							aria-hidden="true"
+							className="pointer-events-none absolute inset-0 z-0 flex items-center overflow-hidden rounded-md border border-transparent px-3 py-1 text-base text-foreground md:text-sm"
+						>
+							<span className="shrink-0 whitespace-pre">
+								{splitTextByMentionRanges(
+									newMessage,
+									activeMentionRanges
+								).map((piece, index) =>
+									piece.type === 'mention' ? (
+										<span
+											key={index}
+											className="font-semibold text-blue-600 dark:text-blue-400"
+										>
+											{piece.value}
+										</span>
+									) : (
+										<span key={index}>{piece.value}</span>
+									)
+								)}
+							</span>
+						</div>
+					)}
+					<Input
+						ref={inputRef}
+						placeholder={
+							isGroup
+								? 'Type a message... Use @ to mention someone'
+								: 'Type a message...'
+						}
+						value={newMessage}
+						onChange={handleChange}
+						onKeyDown={handleKeyDown}
+						onScroll={syncMirrorScroll}
+						disabled={isSending}
+						className="relative z-10 flex-1 text-transparent caret-foreground"
+					/>
+				</div>
 				<Button
 					onClick={handleSend}
 					disabled={!newMessage.trim() || isSending}

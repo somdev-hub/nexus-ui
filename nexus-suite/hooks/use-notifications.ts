@@ -84,10 +84,16 @@ export function useNotifications(
         switch (push.type) {
             case 'MESSAGE':
                 if (push.message) {
-                    // Suppress chat notifications while the chat dialog is open.
+                    // Suppress chat notifications while the chat dialog is open,
+                    // except mentions: being tagged should always surface.
+                    const isChatDialogOpen = Boolean(
+                        (window as Window & { __chatDialogOpen?: boolean })
+                            .__chatDialogOpen
+                    );
                     if (
                         push.message.entityType === 'CHAT' &&
-                        (window as any).__chatDialogOpen
+                        push.message.eventType !== 'CHAT_MENTION' &&
+                        isChatDialogOpen
                     ) {
                         return;
                     }

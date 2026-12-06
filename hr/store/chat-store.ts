@@ -214,7 +214,8 @@ interface ChatState {
     userId: number,
     orgId: number,
     replyingTo: ChatMessage | null,
-    urlPreview?: UrlPreview
+    urlPreview?: UrlPreview,
+    mentionedParticipantIds?: number[]
   ) => Promise<void>;
   connectWebSocket: (userId: number, orgId: number) => Promise<void>;
   disconnectWebSocket: () => void;
@@ -222,6 +223,11 @@ interface ChatState {
     convId: number,
     userId: number,
     orgId: number
+  ) => () => void;
+  subscribeToPresence: () => () => void;
+  subscribeToStatusUpdates: (
+    convId: number,
+    userId: number
   ) => () => void;
   sendTypingIndicator: (
     convId: number,
@@ -547,13 +553,18 @@ export const useChatStore = create<ChatState>()(
         userId: number,
         orgId: number
       ) => {
-        set({ isLoadingMessages: true });
+        // Clear messages from the previously selected conversation first.
+        // A failed load (e.g. blocked conversation) must never leave the
+        // previous conversation's messages in the chat area.
+        set({ isLoadingMessages: true, messages: [] });
         try {
           const msgs = await chatApiService.getMessages(
             convId,
             userId,
             orgId
           );
+          // Ignore responses for a conversation the user already left.
+          if (get().selectedConvId !== convId) return;
           set({ messages: [...msgs].reverse() });
           set((state) => ({
             conversations: state.conversations.map((c) =>
@@ -562,8 +573,13 @@ export const useChatStore = create<ChatState>()(
           }));
         } catch (e) {
           console.error('Failed to load messages:', e);
+          if (get().selectedConvId === convId) {
+            set({ messages: [] });
+          }
         } finally {
-          set({ isLoadingMessages: false });
+          if (get().selectedConvId === convId) {
+            set({ isLoadingMessages: false });
+          }
         }
       },
 
@@ -578,6 +594,25 @@ export const useChatStore = create<ChatState>()(
             userId,
             orgId
           );
+          try {
+            const ids =
+              details.chatConversationParticipants?.map(
+                (p) => p.participantId
+              ) ?? [];
+            if (ids.length) {
+              const statuses =
+                await chatApiService.getPresenceStatuses(ids);
+              details.chatConversationParticipants =
+                details.chatConversationParticipants?.map((p) => ({
+                  ...p,
+                  chatParticipantCurrentStatus: statuses[p.participantId]
+                    ? 'ONLINE'
+                    : p.chatParticipantCurrentStatus || 'OFFLINE',
+                }));
+            }
+          } catch (e) {
+            console.warn('Failed to fetch presence statuses', e);
+          }
           set({ selectedConvDetails: details });
         } catch (e) {
           console.error('Failed to load conversation details:', e);
@@ -706,7 +741,8 @@ export const useChatStore = create<ChatState>()(
         userId: number,
         orgId: number,
         replyingTo: ChatMessage | null,
-        urlPreview?: UrlPreview
+        urlPreview?: UrlPreview,
+        mentionedParticipantIds?: number[]
       ) => {
         set({ isSending: true });
         try {
@@ -717,6 +753,10 @@ export const useChatStore = create<ChatState>()(
               chatMessageText: text,
               chatMessageType: 'TEXT',
               chatMessageAttachmentList: [],
+              ...(mentionedParticipantIds &&
+                mentionedParticipantIds.length > 0 && {
+                  mentionedParticipantIds,
+                }),
               ...(replyingTo && {
                 chatMessageId: replyingTo.id as number,
               }),
@@ -923,6 +963,99 @@ export const useChatStore = create<ChatState>()(
           unsubDeleted();
           unsubPin();
         };
+      },
+
+      subscribeToPresence: () => {
+        return chatApiService.subscribeToPresence((evt) => {
+          set((state) => {
+            const details = state.selectedConvDetails;
+            const participants = details?.chatConversationParticipants;
+            if (!details || !participants?.length) return {};
+
+            let changed = false;
+            const updated = participants.map((p) => {
+              if (p.participantId !== evt.userId) return p;
+              if (p.chatParticipantCurrentStatus === evt.status) return p;
+              changed = true;
+              return {
+                ...p,
+                chatParticipantCurrentStatus: evt.status,
+              };
+            });
+            if (!changed) return {};
+
+            return {
+              selectedConvDetails: {
+                ...details,
+                chatConversationParticipants: updated,
+              },
+            };
+          });
+        });
+      },
+
+      subscribeToStatusUpdates: (convId, userId) => {
+        return chatApiService.subscribeToStatusUpdates(
+          convId,
+          (evt) => {
+            const msgId = evt.messageId;
+            const readerId = evt.participantId;
+            set((state) => {
+              const participants =
+                state.selectedConvDetails
+                  ?.chatConversationParticipants ?? [];
+              return {
+                messages: state.messages.map((m) => {
+                  const messageId = m.chatMessageId;
+                  if (messageId > msgId) return m;
+
+                  const senderId =
+                    m.senderId ?? m.chatConversationParticipant?.participantId;
+                  const seenBy = m.messageSeenByList
+                    ? [...m.messageSeenByList]
+                    : [];
+
+                  if (
+                    readerId &&
+                    readerId !== senderId &&
+                    !seenBy.some((s) => s.participantId === readerId)
+                  ) {
+                    const reader = participants.find(
+                      (p) => p.participantId === readerId
+                    );
+                    if (reader) {
+                      seenBy.push({
+                        participantId: reader.participantId,
+                        participantName: reader.participantName,
+                        participantAvatar: reader.participantAvatar,
+                      });
+                    }
+                  }
+
+                  const recipientIds = participants
+                    .filter((p) => p.participantId !== senderId)
+                    .map((p) => p.participantId);
+                  const seenIds = new Set(
+                    seenBy.map((s) => s.participantId)
+                  );
+                  const allSeen =
+                    recipientIds.length > 0 &&
+                    recipientIds.every((id) => seenIds.has(id));
+
+                  return {
+                    ...m,
+                    chatMessageStatus: allSeen
+                      ? 'RECEIVED'
+                      : seenBy.length > 0
+                        ? 'PARTIALLY_RECEIVED'
+                        : m.chatMessageStatus,
+                    messageSeenByList: seenBy,
+                  };
+                }),
+              };
+            });
+          }
+        );
       },
 
       sendTypingIndicator: (convId, userId, isTyping) => {
@@ -1195,6 +1328,10 @@ export const useChatStore = create<ChatState>()(
                 ? { ...state.selectedConvDetails, isBlocked: false }
                 : state.selectedConvDetails,
           }));
+          // Reload messages if the unblocked conversation is currently open.
+          if (get().selectedConvId === convId) {
+            await get().loadMessages(convId, userId, orgId);
+          }
         } catch (e) {
           console.error('Failed to unblock conversation:', e);
           throw e;
@@ -1383,6 +1520,8 @@ export const useChatActions = () =>
       connectWebSocket: s.connectWebSocket,
       disconnectWebSocket: s.disconnectWebSocket,
       setupSubscriptions: s.setupSubscriptions,
+      subscribeToPresence: s.subscribeToPresence,
+      subscribeToStatusUpdates: s.subscribeToStatusUpdates,
       sendTypingIndicator: s.sendTypingIndicator,
       sendHeartbeat: s.sendHeartbeat,
       updateConversationDetails: s.updateConversationDetails,

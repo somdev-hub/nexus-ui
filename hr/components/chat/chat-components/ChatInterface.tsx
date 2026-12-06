@@ -36,8 +36,32 @@ export function ChatInterface({ initialConversationId }: { initialConversationId
         }
         if (userId && orgId) {
             actions.loadConversations(userId, orgId);
+            actions.connectWebSocket(userId, orgId);
         }
     }, [initialConversationId, userId, orgId, actions]);
+
+    // Heartbeat keeps the user marked online while the chat is open
+    useEffect(() => {
+        if (!ui.wsConnected || !userId) return;
+        const send = () => actions.sendHeartbeat(userId);
+        send();
+        const interval = setInterval(send, 20000);
+        return () => clearInterval(interval);
+    }, [ui.wsConnected, userId, actions]);
+
+    // Live presence updates for the open conversation
+    useEffect(() => {
+        if (!ui.wsConnected || !userId) return;
+        const cleanup = actions.subscribeToPresence();
+        return cleanup;
+    }, [ui.wsConnected, userId, actions]);
+
+    // Live message status (tick) updates for the open conversation
+    useEffect(() => {
+        if (!ui.wsConnected || !userId || !selectedConvId) return;
+        const cleanup = actions.subscribeToStatusUpdates(selectedConvId, userId);
+        return cleanup;
+    }, [ui.wsConnected, userId, selectedConvId, actions]);
 
     useEffect(() => {
         if (selectedConvId && userId && orgId) {

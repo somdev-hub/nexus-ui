@@ -214,7 +214,8 @@ interface ChatState {
         userId: number,
         orgId: number,
         replyingTo: ChatMessage | null,
-        urlPreview?: UrlPreview
+        urlPreview?: UrlPreview,
+        mentionedParticipantIds?: number[]
     ) => Promise<void>;
     connectWebSocket: (userId: number, orgId: number) => Promise<void>;
     disconnectWebSocket: () => void;
@@ -223,6 +224,7 @@ interface ChatState {
         userId: number,
         orgId: number
     ) => () => void;
+    subscribeToPresence: () => () => void;
     sendTypingIndicator: (
         convId: number,
         userId: number,
@@ -565,13 +567,18 @@ export const useChatStore = create<ChatState>()(
                 userId: number,
                 orgId: number
             ) => {
-                set({ isLoadingMessages: true });
+                // Clear messages from the previously selected conversation first.
+                // A failed load (e.g. blocked conversation) must never leave the
+                // previous conversation's messages in the chat area.
+                set({ isLoadingMessages: true, messages: [] });
                 try {
                     const msgs = await chatService.getMessages(
                         convId,
                         userId,
                         orgId
                     );
+                    // Ignore responses for a conversation the user already left.
+                    if (get().selectedConvId !== convId) return;
                     set({ messages: [...msgs].reverse() });
                     // Update unread count for this conversation
                     set((state) => ({
@@ -583,8 +590,13 @@ export const useChatStore = create<ChatState>()(
                     }));
                 } catch (e) {
                     console.error('Failed to load messages:', e);
+                    if (get().selectedConvId === convId) {
+                        set({ messages: [] });
+                    }
                 } finally {
-                    set({ isLoadingMessages: false });
+                    if (get().selectedConvId === convId) {
+                        set({ isLoadingMessages: false });
+                    }
                 }
             },
 
@@ -765,7 +777,8 @@ export const useChatStore = create<ChatState>()(
                 userId: number,
                 orgId: number,
                 replyingTo: ChatMessage | null,
-                urlPreview?: UrlPreview
+                urlPreview?: UrlPreview,
+                mentionedParticipantIds?: number[]
             ) => {
                 set({ isSending: true });
                 try {
@@ -781,6 +794,10 @@ export const useChatStore = create<ChatState>()(
                                 crypto.randomUUID
                                     ? crypto.randomUUID()
                                     : String(Date.now()),
+                            ...(mentionedParticipantIds &&
+                                mentionedParticipantIds.length > 0 && {
+                                    mentionedParticipantIds,
+                                }),
                             ...(replyingTo && {
                                 chatMessageId: replyingTo.chatMessageId,
                             }),
@@ -982,29 +999,68 @@ export const useChatStore = create<ChatState>()(
                     convId,
                     (evt) => {
                         const msgId = evt.messageId;
+                        const readerId = evt.participantId;
                         set((state) => {
-                            const otherParticipants = (
+                            const participants =
                                 state.selectedConvDetails
-                                    ?.chatConversationParticipants ?? []
-                            ).filter((p) => p.participantId !== userId);
+                                    ?.chatConversationParticipants ?? [];
                             return {
                                 messages: state.messages.map((m) => {
                                     if (m.chatMessageId > msgId) return m;
-                                    const seenBy =
-                                        m.messageSeenByList &&
-                                        m.messageSeenByList.length
-                                            ? m.messageSeenByList
-                                            : otherParticipants.map((p) => ({
-                                                  participantId:
-                                                      p.participantId,
-                                                  participantName:
-                                                      p.participantName,
-                                                  participantAvatar:
-                                                      p.participantAvatar,
-                                              }));
+
+                                    const senderId =
+                                        m.chatConversationParticipant
+                                            ?.participantId;
+                                    const seenBy = m.messageSeenByList
+                                        ? [...m.messageSeenByList]
+                                        : [];
+
+                                    if (
+                                        readerId &&
+                                        readerId !== senderId &&
+                                        !seenBy.some(
+                                            (s) =>
+                                                s.participantId === readerId
+                                        )
+                                    ) {
+                                        const reader = participants.find(
+                                            (p) =>
+                                                p.participantId === readerId
+                                        );
+                                        if (reader) {
+                                            seenBy.push({
+                                                participantId:
+                                                    reader.participantId,
+                                                participantName:
+                                                    reader.participantName,
+                                                participantAvatar:
+                                                    reader.participantAvatar,
+                                            });
+                                        }
+                                    }
+
+                                    const recipientIds = participants
+                                        .filter(
+                                            (p) =>
+                                                p.participantId !== senderId
+                                        )
+                                        .map((p) => p.participantId);
+                                    const seenIds = new Set(
+                                        seenBy.map((s) => s.participantId)
+                                    );
+                                    const allSeen =
+                                        recipientIds.length > 0 &&
+                                        recipientIds.every((id) =>
+                                            seenIds.has(id)
+                                        );
+
                                     return {
                                         ...m,
-                                        chatMessageStatus: evt.status,
+                                        chatMessageStatus: allSeen
+                                            ? 'RECEIVED'
+                                            : seenBy.length > 0
+                                              ? 'PARTIALLY_RECEIVED'
+                                              : m.chatMessageStatus,
                                         messageSeenByList: seenBy,
                                     };
                                 }),
@@ -1054,6 +1110,40 @@ export const useChatStore = create<ChatState>()(
                     unsubDeleted();
                     unsubPin();
                 };
+            },
+
+            subscribeToPresence: () => {
+                return chatService.subscribeToPresence((evt) => {
+                    set((state) => {
+                        const details = state.selectedConvDetails;
+                        const participants =
+                            details?.chatConversationParticipants;
+                        if (!details || !participants?.length) return {};
+
+                        let changed = false;
+                        const updated = participants.map((p) => {
+                            if (p.participantId !== evt.userId) return p;
+                            if (
+                                p.chatParticipantCurrentStatus === evt.status
+                            ) {
+                                return p;
+                            }
+                            changed = true;
+                            return {
+                                ...p,
+                                chatParticipantCurrentStatus: evt.status,
+                            };
+                        });
+                        if (!changed) return {};
+
+                        return {
+                            selectedConvDetails: {
+                                ...details,
+                                chatConversationParticipants: updated,
+                            },
+                        };
+                    });
+                });
             },
 
             sendTypingIndicator: (convId, userId, isTyping) => {
@@ -1327,6 +1417,10 @@ export const useChatStore = create<ChatState>()(
                             ? { ...state.selectedConvDetails, isBlocked: false }
                             : state.selectedConvDetails,
                     }));
+                    // Reload messages if the unblocked conversation is currently open.
+                    if (get().selectedConvId === convId) {
+                        await get().loadMessages(convId, userId, orgId);
+                    }
                 } catch (e) {
                     console.error('Failed to unblock conversation:', e);
                     throw e;
@@ -1445,6 +1539,7 @@ export const useChatActions = () =>
             setSelectedConvDetails: s.setSelectedConvDetails,
             setConversations: s.setConversations,
             updateConversation: s.updateConversation,
+            addConversation: s.addConversation,
             addMessage: s.addMessage,
             updateMessage: s.updateMessage,
             setReplyingTo: s.setReplyingTo,
@@ -1486,6 +1581,7 @@ export const useChatActions = () =>
             connectWebSocket: s.connectWebSocket,
             disconnectWebSocket: s.disconnectWebSocket,
             setupSubscriptions: s.setupSubscriptions,
+            subscribeToPresence: s.subscribeToPresence,
             sendTypingIndicator: s.sendTypingIndicator,
             sendHeartbeat: s.sendHeartbeat,
             updateConversationDetails: s.updateConversationDetails,

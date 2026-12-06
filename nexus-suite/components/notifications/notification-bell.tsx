@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell } from 'lucide-react';
+import { AtSign, Bell } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -28,6 +28,10 @@ export function NotificationBell() {
                     shownRef.current.add(m.notificationId);
                     toast(m.title, {
                         description: m.body,
+                        icon:
+                            m.eventType === 'CHAT_MENTION' ? (
+                                <AtSign className="h-4 w-4 text-primary" />
+                            ) : undefined,
                         action: {
                             label: 'Open',
                             onClick: () => {
