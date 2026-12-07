@@ -45,14 +45,14 @@ import {
     isUnitizedCapacityUnit,
     formatUnitSpecs,
     capacityUnitLabel,
-} from '@/lib/services/logistics-ops-service';
+} from '@/services/logistics-ops-service';
 import {
     getShipmentStops,
     addShipmentStop,
     deleteShipmentStop,
     transitionShipmentStopStatus,
     type ShipmentStop,
-} from '@/lib/services/shipment-service';
+} from '@/services/shipment-service';
 import { useToast } from '@/hooks/use-toast';
 import { useQuickCreateIntent } from '@/lib/quick-create';
 import { LoadingButton } from '@/components/ui/loading-button';

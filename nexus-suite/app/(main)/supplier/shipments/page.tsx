@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import apiClient from '@/lib/api-client';
+import apiClient from '@/lib/api-client/api-client';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -40,7 +40,7 @@ import {
     getSupplierShipmentEta,
     getSupplierShipmentPosition,
     type SupplierShipment,
-} from '@/lib/services/supplier-logistics-service';
+} from '@/services/supplier-logistics-service';
 
 // ─────────────────────────────────────────────────────────────
 // Supplier-owned delivery: shipments are prepared and handed over

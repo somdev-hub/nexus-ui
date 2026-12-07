@@ -19,7 +19,7 @@ import {
     getReviewedShipmentIds,
     getShipmentReviews,
     reviewDeliveredShipment,
-} from '@/lib/services/shipment-service';
+} from '@/services/shipment-service';
 import type { Shipment } from '@/types/shipment';
 import type { ShipmentReview } from '@/types/shipment';
 import { useEffect, useState } from 'react';

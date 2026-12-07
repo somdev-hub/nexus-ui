@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Loader2, Plus } from 'lucide-react';
 import type { SupplierPriceTier } from '@/types/supplier';
 import type { SupplierContract } from '@/types/supplier-contracts';
-import { getSupplierContractsForSupplier } from '@/lib/services/supplier-contracts-supplier-service';
+import { getSupplierContractsForSupplier } from '@/services/supplier-contracts-supplier-service';
 import type { PaginatedResponse } from '@/types/paginated-response';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CentralizedDataTable } from '@/components/centralized-data-table';
@@ -41,7 +41,7 @@ import {
     createPriceTier,
     updatePriceTier,
     deletePriceTier,
-} from '@/lib/services/supplier-catalog-service';
+} from '@/services/supplier-catalog-service';
 import { useToast } from '@/hooks/use-toast';
 import { IconDotsVertical, IconEdit, IconTrash } from '@tabler/icons-react';
 import type { ColumnDef } from '@tanstack/react-table';

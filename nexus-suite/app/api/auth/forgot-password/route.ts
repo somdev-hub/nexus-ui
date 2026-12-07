@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import axios from 'axios';
-import { getSpringBootClient } from '@/lib/spring-boot-client';
+import { getSpringBootClient } from '@/lib/api-client/spring-boot-client';
 
 type ApiErrorBody = { error?: string; message?: string; description?: string };
 type ForgotPasswordResponse = {
@@ -13,7 +13,10 @@ export async function POST(request: NextRequest) {
     try {
         const { email, userId } = await request.json();
         if (!email) {
-            return NextResponse.json({ error: 'Email is required' }, { status: 400 });
+            return NextResponse.json(
+                { error: 'Email is required' },
+                { status: 400 }
+            );
         }
         const springBootClient = getSpringBootClient();
         const response = await springBootClient.post<ForgotPasswordResponse>(
@@ -33,7 +36,13 @@ export async function POST(request: NextRequest) {
         if (axios.isAxiosError(error)) {
             const data = error.response?.data as ApiErrorBody | undefined;
             return NextResponse.json(
-                { error: data?.error || data?.message || data?.description || 'Request failed' },
+                {
+                    error:
+                        data?.error ||
+                        data?.message ||
+                        data?.description ||
+                        'Request failed',
+                },
                 { status: error.response?.status || 500 }
             );
         }

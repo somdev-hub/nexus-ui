@@ -17,9 +17,9 @@ import {
     acceptRetailerQuotation,
     getRetailerQuotationById,
     rejectRetailerQuotation,
-} from '@/lib/services/counterparty-docs-service';
-import { browseSupplierCatalog } from '@/lib/services/supplier-market-service';
-import type { SupplierBrowseItem } from '@/lib/services/supplier-market-service';
+} from '@/services/counterparty-docs-service';
+import { browseSupplierCatalog } from '@/services/supplier-market-service';
+import type { SupplierBrowseItem } from '@/services/supplier-market-service';
 import type { SupplierQuotation } from '@/types/supplier';
 
 export default function RetailerQuotationDetailPage() {

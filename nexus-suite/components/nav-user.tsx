@@ -1,12 +1,12 @@
 'use client';
 
-import { useAuth } from '@/lib/auth-context';
+import { useAuth } from '@/lib/auth/auth-context';
 import {
     IconDotsVertical,
     IconLogout,
     IconPalette,
     IconSettings,
-    IconUserCircle
+    IconUserCircle,
 } from '@tabler/icons-react';
 import { useRouter } from 'next/navigation';
 

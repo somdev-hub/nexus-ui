@@ -1,13 +1,13 @@
 'use client';
 
-import { useAuth } from '@/lib/auth-context';
+import { useAuth } from '@/lib/auth/auth-context';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { getDashboardPathForOrgType } from '@/lib/services/organization-service';
-import { getOrganizationById } from '@/lib/services/organization-service';
+import { getDashboardPathForOrgType } from '@/services/organization-service';
+import { getOrganizationById } from '@/services/organization-service';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {

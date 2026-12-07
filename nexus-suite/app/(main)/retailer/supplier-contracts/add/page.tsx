@@ -30,15 +30,15 @@ import {
 } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
-import { createSupplierContract } from '@/lib/services/supplier-contracts-service';
-import { uploadContractTextDocument } from '@/lib/services/supplier-contracts-service';
+import { createSupplierContract } from '@/services/supplier-contracts-service';
+import { uploadContractTextDocument } from '@/services/supplier-contracts-service';
 import { RichTextEditor } from '@/components/rich-text-editor';
 import {
     buildContractTemplate,
     htmlToMarkdown,
     type ContractTemplateValues,
 } from '@/lib/contract-doc';
-import { getSuppliers } from '@/lib/services/suppliers-service';
+import { getSuppliers } from '@/services/suppliers-service';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
 import { parseOptionalFloat, parseOptionalInt } from '@/lib/utils';
 import { CURRENCIES } from '@/lib/currency';

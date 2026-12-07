@@ -15,7 +15,7 @@ import {
     validateMentionRanges,
     type ActiveMention,
     type MentionRange,
-} from '@/lib/chat-mentions';
+} from '@/lib/chat/chat-mentions';
 import { cn } from '@/lib/utils';
 import { Ban, Loader2, Send, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -37,11 +37,15 @@ export function ChatInput() {
     const selectedConvId = useChatStore((s) => s.selectedConvId);
     const selectedConvDetails = useSelectedConvDetails();
     const isBlocked = useChatStore((s) => {
-        const conv = s.conversations.find((c) => c.chatConversationId === s.selectedConvId);
+        const conv = s.conversations.find(
+            (c) => c.chatConversationId === s.selectedConvId
+        );
         return conv?.isBlocked === true;
     });
     const isGroup = useChatStore((s) => {
-        const conv = s.conversations.find((c) => c.chatConversationId === s.selectedConvId);
+        const conv = s.conversations.find(
+            (c) => c.chatConversationId === s.selectedConvId
+        );
         return (
             (conv?.chatConversationType ??
                 s.selectedConvDetails?.chatConversationType) === 'GROUP'
@@ -78,9 +82,7 @@ export function ChatInput() {
 
     // Ranges that still resolve against the current text and members.
     const activeMentionRanges = useMemo(() => {
-        const knownIds = new Set(
-            mentionCandidates.map((p) => p.participantId)
-        );
+        const knownIds = new Set(mentionCandidates.map((p) => p.participantId));
         return validateMentionRanges(newMessage, mentionRanges).filter(
             (range) => knownIds.has(range.participantId)
         );
@@ -276,7 +278,8 @@ export function ChatInput() {
         return (
             <div className="p-4 border-t bg-muted/30 flex items-center justify-center gap-2 text-sm text-muted-foreground">
                 <Ban className="h-4 w-4 text-destructive" />
-                You blocked this conversation. Unblock it from the conversation options to send messages.
+                You blocked this conversation. Unblock it from the conversation
+                options to send messages.
             </div>
         );
     }
@@ -323,8 +326,12 @@ export function ChatInput() {
                                     role="option"
                                     aria-selected={index === highlightedIndex}
                                     onMouseDown={(e) => e.preventDefault()}
-                                    onMouseEnter={() => setHighlightedIndex(index)}
-                                    onClick={() => selectSuggestion(participant)}
+                                    onMouseEnter={() =>
+                                        setHighlightedIndex(index)
+                                    }
+                                    onClick={() =>
+                                        selectSuggestion(participant)
+                                    }
                                     className={cn(
                                         'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm transition-colors',
                                         index === highlightedIndex &&
@@ -336,7 +343,9 @@ export function ChatInput() {
                                             src={participant.participantAvatar}
                                         />
                                         <AvatarFallback className="text-[10px]">
-                                            {participant.participantName.charAt(0)}
+                                            {participant.participantName.charAt(
+                                                0
+                                            )}
                                         </AvatarFallback>
                                     </Avatar>
                                     <span className="truncate">

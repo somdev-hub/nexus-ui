@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/table';
 import { Download, Eye, MapPin, Truck } from 'lucide-react';
 import { Money } from '@/components/finances/money';
-import { getBillingQuote } from '@/lib/services/billing-service';
+import { getBillingQuote } from '@/services/billing-service';
 import type { PayQuote, QuoteShipment } from '@/types/finances';
 import type { SuiteIntent } from '@/types/payments';
 

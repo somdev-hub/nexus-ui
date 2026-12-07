@@ -53,7 +53,7 @@ import { useTables } from '@/hooks/use-tables';
 import type { PaginatedResponse } from '@/types/paginated-response';
 import type { SupplierOrder } from '@/types/supplier';
 import type { GoodsReceipt } from '@/types/procurement';
-import { getSupplierOrders } from '@/lib/services/supplier-orders-service';
+import { getSupplierOrders } from '@/services/supplier-orders-service';
 import {
     createSupplierInvoice,
     getSupplierGoodsReceipts,
@@ -64,7 +64,7 @@ import {
     updateSupplierInvoice,
     type OtherCharge,
     type SupplierInvoice,
-} from '@/lib/services/supplier-invoices-service';
+} from '@/services/supplier-invoices-service';
 import { useToast } from '@/hooks/use-toast';
 
 // ─────────────────────────────────────────────────────────────

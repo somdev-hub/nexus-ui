@@ -24,12 +24,12 @@ import {
 } from '@/components/finances/transactions-table';
 import { LogisticsLedgerActions } from '@/components/finances/logistics-ledger-actions';
 import { DriverCommissions } from '@/components/logistics/driver-commissions';
-import { getStatements, getOpenTrips } from '@/lib/services/billing-service';
+import { getStatements, getOpenTrips } from '@/services/billing-service';
 import {
     getLogisticsFinanceSummary,
     getLogisticsTransactions,
     type FinancePeriod,
-} from '@/lib/services/finances-service';
+} from '@/services/finances-service';
 import type {
     BillingStatement,
     FinanceTxnPage,

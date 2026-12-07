@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { chatService } from '@/lib/services';
+import { chatService } from '@/services';
 import type { UrlPreview as UrlPreviewData } from '@/types/chat';
 import { UrlPreview as UrlPreviewCard } from './UrlPreview';
 

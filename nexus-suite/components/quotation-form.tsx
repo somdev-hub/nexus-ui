@@ -16,13 +16,13 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { formatYmd, parseYmd, isBeforeToday } from '@/lib/date-utils';
-import { getSupplierPartnerships } from '@/lib/services/org-partnerships-service';
+import { getSupplierPartnerships } from '@/services/org-partnerships-service';
 import {
     getDigitalAssets,
     getPriceTiers,
     getVariants,
-} from '@/lib/services/supplier-catalog-service';
-import { getCapacityAvailability } from '@/lib/services/supplier-capacity-service';
+} from '@/services/supplier-catalog-service';
+import { getCapacityAvailability } from '@/services/supplier-capacity-service';
 import type {
     ProductVariant,
     SupplierCatalog,

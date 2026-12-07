@@ -1,4 +1,4 @@
-import { chatService } from '@/lib/services';
+import { chatService } from '@/services';
 import type {
     ChatConversation,
     ChatMessage,
@@ -117,7 +117,9 @@ interface ChatState {
     isNewChatSheetOpen: boolean;
     setIsNewChatSheetOpen: (open: boolean) => void;
     newChatStep: 'suggested' | 'select-users' | 'group-details';
-    setNewChatStep: (step: 'suggested' | 'select-users' | 'group-details') => void;
+    setNewChatStep: (
+        step: 'suggested' | 'select-users' | 'group-details'
+    ) => void;
     groupAvatar: File | null;
     setGroupAvatar: (file: File | null) => void;
     groupAvatarPreview: string | null;
@@ -165,7 +167,9 @@ interface ChatState {
     contactTab: 'my' | 'partner';
     setContactTab: (tab: 'my' | 'partner') => void;
     partnerOrgs: { orgId: number; orgName: string; users: User[] }[];
-    setPartnerOrgs: (orgs: { orgId: number; orgName: string; users: User[] }[]) => void;
+    setPartnerOrgs: (
+        orgs: { orgId: number; orgName: string; users: User[] }[]
+    ) => void;
     isLoadingPartners: boolean;
     setIsLoadingPartners: (loading: boolean) => void;
     loadOrgUsers: (orgId: number) => Promise<void>;
@@ -292,10 +296,26 @@ interface ChatState {
         orgId: number,
         deleteForEveryone: boolean
     ) => Promise<void>;
-    blockConversation: (convId: number, userId: number, orgId: number) => Promise<void>;
-    unblockConversation: (convId: number, userId: number, orgId: number) => Promise<void>;
-    muteConversation: (convId: number, userId: number, orgId: number) => Promise<void>;
-    unmuteConversation: (convId: number, userId: number, orgId: number) => Promise<void>;
+    blockConversation: (
+        convId: number,
+        userId: number,
+        orgId: number
+    ) => Promise<void>;
+    unblockConversation: (
+        convId: number,
+        userId: number,
+        orgId: number
+    ) => Promise<void>;
+    muteConversation: (
+        convId: number,
+        userId: number,
+        orgId: number
+    ) => Promise<void>;
+    unmuteConversation: (
+        convId: number,
+        userId: number,
+        orgId: number
+    ) => Promise<void>;
     exitGroup: (convId: number, userId: number, orgId: number) => Promise<void>;
     copyMessage: (text: string) => Promise<void>;
 }
@@ -434,7 +454,8 @@ export const useChatStore = create<ChatState>()(
             // UI State
             setIsManageGroupOpen: (open) => set({ isManageGroupOpen: open }),
             setIsSearchInChatOpen: (open) => set({ isSearchInChatOpen: open }),
-            setIsConversationDetailsOpen: (open) => set({ isConversationDetailsOpen: open }),
+            setIsConversationDetailsOpen: (open) =>
+                set({ isConversationDetailsOpen: open }),
             setSearchQueryInChat: (query) => set({ searchQueryInChat: query }),
             setSearchResultsInChat: (results) =>
                 set({ searchResultsInChat: results }),
@@ -490,7 +511,8 @@ export const useChatStore = create<ChatState>()(
             setIsNewChatSheetOpen: (open) => set({ isNewChatSheetOpen: open }),
             setNewChatStep: (step) => set({ newChatStep: step }),
             setGroupAvatar: (file) => set({ groupAvatar: file }),
-            setGroupAvatarPreview: (preview) => set({ groupAvatarPreview: preview }),
+            setGroupAvatarPreview: (preview) =>
+                set({ groupAvatarPreview: preview }),
             setGroupAdmins: (admins) => set({ groupAdmins: admins }),
 
             // Group management
@@ -538,10 +560,12 @@ export const useChatStore = create<ChatState>()(
 
             // Org users / partners
             setOrgUsers: (users) => set({ orgUsers: users }),
-            setIsLoadingOrgUsers: (loading) => set({ isLoadingOrgUsers: loading }),
+            setIsLoadingOrgUsers: (loading) =>
+                set({ isLoadingOrgUsers: loading }),
             setContactTab: (tab) => set({ contactTab: tab }),
             setPartnerOrgs: (orgs) => set({ partnerOrgs: orgs }),
-            setIsLoadingPartners: (loading) => set({ isLoadingPartners: loading }),
+            setIsLoadingPartners: (loading) =>
+                set({ isLoadingPartners: loading }),
 
             // Refs
             setFirstUnreadIndex: (index) => set({ firstUnreadIndex: index }),
@@ -878,7 +902,9 @@ export const useChatStore = create<ChatState>()(
                     (m) => {
                         if (!m || typeof m.chatMessageId !== 'number') return;
                         // Ignore incoming messages from blocked conversations
-                        const conv = get().conversations.find((c) => c.chatConversationId === convId);
+                        const conv = get().conversations.find(
+                            (c) => c.chatConversationId === convId
+                        );
                         if (conv?.isBlocked === true) return;
                         const senderParticipantId =
                             m.chatConversationParticipant?.participantId;
@@ -1019,13 +1045,11 @@ export const useChatStore = create<ChatState>()(
                                         readerId &&
                                         readerId !== senderId &&
                                         !seenBy.some(
-                                            (s) =>
-                                                s.participantId === readerId
+                                            (s) => s.participantId === readerId
                                         )
                                     ) {
                                         const reader = participants.find(
-                                            (p) =>
-                                                p.participantId === readerId
+                                            (p) => p.participantId === readerId
                                         );
                                         if (reader) {
                                             seenBy.push({
@@ -1041,8 +1065,7 @@ export const useChatStore = create<ChatState>()(
 
                                     const recipientIds = participants
                                         .filter(
-                                            (p) =>
-                                                p.participantId !== senderId
+                                            (p) => p.participantId !== senderId
                                         )
                                         .map((p) => p.participantId);
                                     const seenIds = new Set(
@@ -1123,9 +1146,7 @@ export const useChatStore = create<ChatState>()(
                         let changed = false;
                         const updated = participants.map((p) => {
                             if (p.participantId !== evt.userId) return p;
-                            if (
-                                p.chatParticipantCurrentStatus === evt.status
-                            ) {
+                            if (p.chatParticipantCurrentStatus === evt.status) {
                                 return p;
                             }
                             changed = true;
@@ -1395,11 +1416,18 @@ export const useChatStore = create<ChatState>()(
                     await chatService.blockConversation(convId, userId, orgId);
                     set((state) => ({
                         conversations: state.conversations.map((c) =>
-                            c.chatConversationId === convId ? { ...c, isBlocked: true } : c
+                            c.chatConversationId === convId
+                                ? { ...c, isBlocked: true }
+                                : c
                         ),
-                        selectedConvDetails: state.selectedConvDetails?.chatConversationId === convId
-                            ? { ...state.selectedConvDetails, isBlocked: true }
-                            : state.selectedConvDetails,
+                        selectedConvDetails:
+                            state.selectedConvDetails?.chatConversationId ===
+                            convId
+                                ? {
+                                      ...state.selectedConvDetails,
+                                      isBlocked: true,
+                                  }
+                                : state.selectedConvDetails,
                     }));
                 } catch (e) {
                     console.error('Failed to block conversation:', e);
@@ -1408,14 +1436,25 @@ export const useChatStore = create<ChatState>()(
             },
             unblockConversation: async (convId, userId, orgId) => {
                 try {
-                    await chatService.unblockConversation(convId, userId, orgId);
+                    await chatService.unblockConversation(
+                        convId,
+                        userId,
+                        orgId
+                    );
                     set((state) => ({
                         conversations: state.conversations.map((c) =>
-                            c.chatConversationId === convId ? { ...c, isBlocked: false } : c
+                            c.chatConversationId === convId
+                                ? { ...c, isBlocked: false }
+                                : c
                         ),
-                        selectedConvDetails: state.selectedConvDetails?.chatConversationId === convId
-                            ? { ...state.selectedConvDetails, isBlocked: false }
-                            : state.selectedConvDetails,
+                        selectedConvDetails:
+                            state.selectedConvDetails?.chatConversationId ===
+                            convId
+                                ? {
+                                      ...state.selectedConvDetails,
+                                      isBlocked: false,
+                                  }
+                                : state.selectedConvDetails,
                     }));
                     // Reload messages if the unblocked conversation is currently open.
                     if (get().selectedConvId === convId) {
@@ -1431,11 +1470,18 @@ export const useChatStore = create<ChatState>()(
                     await chatService.muteConversation(convId, userId, orgId);
                     set((state) => ({
                         conversations: state.conversations.map((c) =>
-                            c.chatConversationId === convId ? { ...c, isMuted: true } : c
+                            c.chatConversationId === convId
+                                ? { ...c, isMuted: true }
+                                : c
                         ),
-                        selectedConvDetails: state.selectedConvDetails?.chatConversationId === convId
-                            ? { ...state.selectedConvDetails, isMuted: true }
-                            : state.selectedConvDetails,
+                        selectedConvDetails:
+                            state.selectedConvDetails?.chatConversationId ===
+                            convId
+                                ? {
+                                      ...state.selectedConvDetails,
+                                      isMuted: true,
+                                  }
+                                : state.selectedConvDetails,
                     }));
                 } catch (e) {
                     console.error('Failed to mute conversation:', e);
@@ -1447,11 +1493,18 @@ export const useChatStore = create<ChatState>()(
                     await chatService.unmuteConversation(convId, userId, orgId);
                     set((state) => ({
                         conversations: state.conversations.map((c) =>
-                            c.chatConversationId === convId ? { ...c, isMuted: false } : c
+                            c.chatConversationId === convId
+                                ? { ...c, isMuted: false }
+                                : c
                         ),
-                        selectedConvDetails: state.selectedConvDetails?.chatConversationId === convId
-                            ? { ...state.selectedConvDetails, isMuted: false }
-                            : state.selectedConvDetails,
+                        selectedConvDetails:
+                            state.selectedConvDetails?.chatConversationId ===
+                            convId
+                                ? {
+                                      ...state.selectedConvDetails,
+                                      isMuted: false,
+                                  }
+                                : state.selectedConvDetails,
                     }));
                 } catch (e) {
                     console.error('Failed to unmute conversation:', e);

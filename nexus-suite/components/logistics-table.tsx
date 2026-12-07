@@ -81,7 +81,7 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import type { LogisticsPartner } from '@/types/logistics';
-import { updatePartnershipStatus } from '@/lib/services/partnerships-service';
+import { updatePartnershipStatus } from '@/services/partnerships-service';
 
 const getStatusColor = (status: string) => {
     switch (status) {

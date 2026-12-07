@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSession, refreshSession } from '@/lib/better-auth';
-import { COOKIE_NAMES } from '@/lib/better-auth';
+import { getSession, refreshSession } from '@/lib/auth/better-auth';
+import { COOKIE_NAMES } from '@/lib/auth/better-auth';
 import axios from 'axios';
-import { getSpringBootClient } from '@/lib/spring-boot-client';
+import { getSpringBootClient } from '@/lib/api-client/spring-boot-client';
 
 // Use module-specific cookie names
 const SESSION_COOKIE_NAME = COOKIE_NAMES.SESSION;

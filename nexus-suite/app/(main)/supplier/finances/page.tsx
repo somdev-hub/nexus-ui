@@ -34,20 +34,20 @@ import {
     createBillingQuote,
     getOpenTrips,
     getStatements,
-} from '@/lib/services/billing-service';
+} from '@/services/billing-service';
 import {
     getSupplierFinanceSummary,
     getSupplierTransactions,
     type FinancePeriod,
-} from '@/lib/services/finances-service';
+} from '@/services/finances-service';
 import {
     createSuiteIntent,
     listSuiteIntents,
-} from '@/lib/services/payments-service';
+} from '@/services/payments-service';
 import {
     getSupplierLogisticsPartnerships,
     type SupplierLogisticsPartnership,
-} from '@/lib/services/supplier-logistics-service';
+} from '@/services/supplier-logistics-service';
 import type {
     BillingStatement,
     FinanceTxnPage,

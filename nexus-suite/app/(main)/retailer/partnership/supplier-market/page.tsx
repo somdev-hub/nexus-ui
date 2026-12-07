@@ -31,9 +31,9 @@ import {
     getSupplierDirectory,
     type SupplierBrowseItem,
     type SupplierDirectoryEntry,
-} from '@/lib/services/supplier-market-service';
-import { getRetailerSentInvitations } from '@/lib/services/partnership-invitations-service';
-import { getSupplierReviewSummary } from '@/lib/services/shipment-service';
+} from '@/services/supplier-market-service';
+import { getRetailerSentInvitations } from '@/services/partnership-invitations-service';
+import { getSupplierReviewSummary } from '@/services/shipment-service';
 import type { SupplierReviewSummary } from '@/types/shipment';
 
 interface SupplierDiscoveryRow {

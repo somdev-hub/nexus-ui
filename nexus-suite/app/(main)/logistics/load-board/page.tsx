@@ -43,7 +43,7 @@ import {
     getDrivers,
     getFleetAssets,
     getShipmentEta,
-} from '@/lib/services/logistics-ops-service';
+} from '@/services/logistics-ops-service';
 import {
     getShipmentStops,
     getTrackingEvents,
@@ -51,7 +51,7 @@ import {
     type ShipmentStop,
     type TrackingEvent,
     type ShipmentDocument,
-} from '@/lib/services/shipment-service';
+} from '@/services/shipment-service';
 import ShipmentMap from '@/components/shipment-map';
 import { useToast } from '@/hooks/use-toast';
 import { LoadingButton } from '@/components/ui/loading-button';

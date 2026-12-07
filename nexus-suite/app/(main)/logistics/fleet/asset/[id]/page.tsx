@@ -73,7 +73,7 @@ import {
     createMaintenanceRecord,
     updateFleetAsset,
     transitionAssetStatus,
-} from '@/lib/services/logistics-ops-service';
+} from '@/services/logistics-ops-service';
 import { useToast } from '@/hooks/use-toast';
 
 const ASSET_ICONS: Record<string, LucideIcon> = {

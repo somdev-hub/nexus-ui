@@ -29,20 +29,20 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { ArrowLeft, Plus, Save, Send, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { createPurchaseOrder } from '@/lib/services/purchase-orders-service';
-import { getRetailerQuotationById } from '@/lib/services/counterparty-docs-service';
+import { createPurchaseOrder } from '@/services/purchase-orders-service';
+import { getRetailerQuotationById } from '@/services/counterparty-docs-service';
 import {
     formatOrgAddress,
     getOrgAddresses,
     orgAddressOptionLabel,
     type OrgAddress,
-} from '@/lib/services/org-profile-service';
-import { getSuppliers } from '@/lib/services/suppliers-service';
-import { browseSupplierCatalog } from '@/lib/services/supplier-market-service';
+} from '@/services/org-profile-service';
+import { getSuppliers } from '@/services/suppliers-service';
+import { browseSupplierCatalog } from '@/services/supplier-market-service';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
 import { parseOptionalFloat } from '@/lib/utils';
 import type { Supplier } from '@/types/suppliers';
-import type { SupplierBrowseItem } from '@/lib/services/supplier-market-service';
+import type { SupplierBrowseItem } from '@/services/supplier-market-service';
 
 const lineItemSchema = z.object({
     catalogId: z.number().optional(),

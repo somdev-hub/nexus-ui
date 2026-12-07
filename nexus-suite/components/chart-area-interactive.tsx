@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useEffect, useState } from 'react';
-import { getRetailerDashboard } from '@/lib/services/retailer-analytics-service';
+import { getRetailerDashboard } from '@/services/retailer-analytics-service';
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
 
 import { useIsMobile } from '@/hooks/use-mobile';

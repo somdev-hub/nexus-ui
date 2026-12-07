@@ -12,7 +12,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
-import { chatService } from '@/lib/services';
+import { chatService } from '@/services';
 import { cn } from '@/lib/utils';
 import { useChatActions, useChatStore } from '@/store/chatStore';
 import type {

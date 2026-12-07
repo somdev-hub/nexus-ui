@@ -26,24 +26,24 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTables } from '@/hooks/use-tables';
 import { useToast } from '@/hooks/use-toast';
 import { setQuickCreateIntent } from '@/lib/quick-create';
-import { getSupplierDashboard } from '@/lib/services/supplier-analytics-service';
+import { getSupplierDashboard } from '@/services/supplier-analytics-service';
 import {
     getCapacities,
     getCapacitySummary,
-} from '@/lib/services/supplier-capacity-service';
-import { getSupplierCatalogs } from '@/lib/services/supplier-catalog-service';
+} from '@/services/supplier-capacity-service';
+import { getSupplierCatalogs } from '@/services/supplier-catalog-service';
 import {
     getQuotationSummary,
     getQuotations,
-} from '@/lib/services/supplier-commercial-service';
+} from '@/services/supplier-commercial-service';
 import {
     getConsignments,
     getVmis,
-} from '@/lib/services/supplier-inventory-service';
+} from '@/services/supplier-inventory-service';
 import {
     getOrderSummary,
     getSupplierOrders,
-} from '@/lib/services/supplier-orders-service';
+} from '@/services/supplier-orders-service';
 import type { PaginatedResponse } from '@/types/paginated-response';
 import type {
     CapacitySummary,

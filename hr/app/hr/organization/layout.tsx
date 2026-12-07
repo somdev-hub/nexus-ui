@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Toaster } from "@/components/ui/sonner";
 
 const TABS = [
 	{ title: "Overview", href: "/hr/organization" },
@@ -21,7 +20,6 @@ export default function OrganizationLayout({
 	const pathname = usePathname();
 	return (
 		<div className="p-6 space-y-6">
-			<Toaster position="top-right" richColors />
 			<div>
 				<h1 className="text-3xl font-bold tracking-tight">
 					Organization Management

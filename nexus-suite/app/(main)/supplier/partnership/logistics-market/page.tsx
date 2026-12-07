@@ -45,20 +45,20 @@ import { useUserMetadata } from '@/hooks/use-user-metadata';
 import {
     getOrganizationDirectory,
     type SupplierDirectoryEntry,
-} from '@/lib/services/supplier-market-service';
+} from '@/services/supplier-market-service';
 import {
     CAPACITY_UNITS,
     capacityUnitLabel,
     formatUnitSpecs,
-} from '@/lib/services/logistics-ops-service';
-import { getSupplierSentInvitations } from '@/lib/services/partnership-invitations-service';
+} from '@/services/logistics-ops-service';
+import { getSupplierSentInvitations } from '@/services/partnership-invitations-service';
 import {
     createLogisticsProposal,
     getAvailableLogisticsCapacities,
     getSupplierLogisticsPartnerships,
     type LogisticsCapacityRow,
     type SupplierLogisticsPartnership,
-} from '@/lib/services/supplier-logistics-service';
+} from '@/services/supplier-logistics-service';
 
 // ─────────────────────────────────────────────────────────────
 // Supplier Logistics Marketplace (org cards, like the retailer

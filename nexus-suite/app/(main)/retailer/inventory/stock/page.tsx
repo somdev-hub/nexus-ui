@@ -39,12 +39,12 @@ import {
     consumeConsignment,
     returnConsignment,
     receiveConsignment,
-} from '@/lib/services/stock-service';
+} from '@/services/stock-service';
 import {
     getWarehouses,
     setProductionCapacity,
     type Warehouse,
-} from '@/lib/services/warehouses-service';
+} from '@/services/warehouses-service';
 import type { ConsignmentStock, VmiConfig } from '@/types/supplier';
 import type { Stock } from '@/types/stock';
 import Link from 'next/link';

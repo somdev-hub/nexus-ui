@@ -12,11 +12,11 @@ import {
 } from 'react';
 import { useTheme } from 'next-themes';
 
-import { useAuth } from '@/lib/auth-context';
+import { useAuth } from '@/lib/auth/auth-context';
 import {
     APPEARANCE_SETTING,
     getUserPreferences,
-} from '@/lib/services/user-preferences-service';
+} from '@/services/user-preferences-service';
 
 import {
     DEFAULT_THEME_STATE,

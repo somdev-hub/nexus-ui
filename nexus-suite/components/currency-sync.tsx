@@ -1,7 +1,7 @@
 'use client';
 
 import { normalizeCurrency, setDisplayCurrency } from '@/lib/currency';
-import { getOrganizationDetails } from '@/lib/services/organization-service';
+import { getOrganizationDetails } from '@/services/organization-service';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
 import { useEffect } from 'react';
 

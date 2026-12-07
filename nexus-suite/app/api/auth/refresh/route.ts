@@ -4,11 +4,11 @@ import {
     getSession,
     deleteSession,
     createSession,
-} from '@/lib/better-auth';
-import { COOKIE_NAMES } from '@/lib/better-auth';
+} from '@/lib/auth/better-auth';
+import { COOKIE_NAMES } from '@/lib/auth/better-auth';
 import { randomUUID } from 'crypto';
 import axios from 'axios';
-import { getSpringBootClient } from '@/lib/spring-boot-client';
+import { getSpringBootClient } from '@/lib/api-client/spring-boot-client';
 
 const SESSION_COOKIE_NAME = COOKIE_NAMES.SESSION;
 const REFRESH_TOKEN_COOKIE_NAME = COOKIE_NAMES.REFRESH;

@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import type {
     UserProfile,
     UpdateProfileRequest,
-} from '@/lib/services/user-profile-service';
+} from '@/services/user-profile-service';
 
 export type PasswordForm = {
     currentPassword: string;
@@ -16,6 +16,9 @@ interface ProfileState {
     // Profile data
     profile: UserProfile | null;
     loading: boolean;
+    error: string | null;
+    fetchInFlight: boolean;
+    lastUserId: string | null;
     saving: boolean;
     uploadingAvatar: boolean;
 
@@ -37,6 +40,7 @@ interface ProfileState {
     // Actions
     setProfile: (profile: UserProfile | null) => void;
     setLoading: (loading: boolean) => void;
+    setError: (error: string | null) => void;
     setSaving: (saving: boolean) => void;
     setUploadingAvatar: (uploading: boolean) => void;
 
@@ -59,6 +63,7 @@ interface ProfileState {
 
     // Async actions
     fetchProfile: (userId: string, isAuthenticated: boolean) => Promise<void>;
+    refetchProfile: () => Promise<void>;
     saveProfile: (userId: string) => Promise<void>;
     uploadAvatar: (file: File, userId: string) => Promise<void>;
     changePassword: () => Promise<void>;
@@ -82,6 +87,9 @@ const initialPasswordForm: PasswordForm = {
 export const useProfileStore = create<ProfileState>((set, get) => ({
     profile: null,
     loading: true,
+    error: null,
+    fetchInFlight: false,
+    lastUserId: null,
     saving: false,
     uploadingAvatar: false,
     isEditDrawerOpen: false,
@@ -96,12 +104,14 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
 
     setProfile: (profile) => set({ profile }),
     setLoading: (loading) => set({ loading }),
+    setError: (error) => set({ error }),
     setSaving: (saving) => set({ saving }),
     setUploadingAvatar: (uploadingAvatar) => set({ uploadingAvatar }),
 
     setEditDrawerOpen: (isEditDrawerOpen) => set({ isEditDrawerOpen }),
     setImageDrawerOpen: (isImageDrawerOpen) => set({ isImageDrawerOpen }),
-    setPasswordDrawerOpen: (isPasswordDrawerOpen) => set({ isPasswordDrawerOpen }),
+    setPasswordDrawerOpen: (isPasswordDrawerOpen) =>
+        set({ isPasswordDrawerOpen }),
 
     setEditForm: (field, value) =>
         set((state) => ({
@@ -126,10 +136,8 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
         set((state) => ({
             passwordForm: { ...state.passwordForm, [field]: value },
         })),
-    resetPasswordForm: () =>
-        set({ passwordForm: { ...initialPasswordForm } }),
-    setShowCurrentPassword: (show) =>
-        set({ showCurrentPassword: show }),
+    resetPasswordForm: () => set({ passwordForm: { ...initialPasswordForm } }),
+    setShowCurrentPassword: (show) => set({ showCurrentPassword: show }),
     setShowNewPassword: (show) => set({ showNewPassword: show }),
     setShowConfirmPassword: (show) => set({ showConfirmPassword: show }),
     toggleShowCurrentPassword: () =>
@@ -141,23 +149,48 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
 
     fetchProfile: async (userId, isAuthenticated) => {
         if (!isAuthenticated || !userId) {
-            set({ loading: false, profile: null });
+            set({
+                loading: false,
+                profile: null,
+                error: null,
+                lastUserId: null,
+            });
             return;
         }
 
-        set({ loading: true });
+        // Guard: don't start a new fetch while one is already in flight
+        const { fetchInFlight } = get();
+        if (fetchInFlight) return;
+
+        set({
+            loading: true,
+            error: null,
+            fetchInFlight: true,
+            lastUserId: userId,
+        });
         try {
             const { getUserProfile } =
-                await import('@/lib/services/user-profile-service');
+                await import('@/services/user-profile-service');
 
             const backendProfile = await getUserProfile(userId);
-            set({ profile: backendProfile });
+            set({ profile: backendProfile, error: null });
             get().resetEditForm();
         } catch (error) {
+            const message =
+                error instanceof Error
+                    ? error.message
+                    : 'Failed to load profile';
+            set({ error: message, profile: null });
             console.warn('Failed to fetch profile:', error);
         } finally {
-            set({ loading: false });
+            set({ loading: false, fetchInFlight: false });
         }
+    },
+
+    refetchProfile: async () => {
+        const { lastUserId, fetchProfile } = get();
+        if (!lastUserId) return;
+        await fetchProfile(lastUserId, true);
     },
 
     saveProfile: async (userId) => {
@@ -165,7 +198,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
         set({ saving: true });
         try {
             const { updateUserProfile } =
-                await import('@/lib/services/user-profile-service');
+                await import('@/services/user-profile-service');
             const updatedProfile = await updateUserProfile(userId, editForm);
             set((state) => ({
                 profile: state.profile
@@ -177,7 +210,9 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
             window.dispatchEvent(new Event('auth:profile-updated'));
         } catch (error: unknown) {
             const errorMsg =
-                error instanceof Error ? error.message : 'Failed to update profile';
+                error instanceof Error
+                    ? error.message
+                    : 'Failed to update profile';
             console.error(errorMsg);
             set({ saving: false });
         }
@@ -196,7 +231,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
         set({ uploadingAvatar: true });
         try {
             const { uploadAvatar } =
-                await import('@/lib/services/user-profile-service');
+                await import('@/services/user-profile-service');
             const result = await uploadAvatar(file, userId);
             set((state) => ({
                 profile: state.profile
@@ -209,7 +244,9 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
             window.dispatchEvent(new Event('auth:profile-updated'));
         } catch (error: unknown) {
             const errorMsg =
-                error instanceof Error ? error.message : 'Failed to upload avatar';
+                error instanceof Error
+                    ? error.message
+                    : 'Failed to upload avatar';
             console.error(errorMsg);
             set({ uploadingAvatar: false });
         }
@@ -228,7 +265,7 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
 
         try {
             const { changePassword } =
-                await import('@/lib/services/user-profile-service');
+                await import('@/services/user-profile-service');
             await changePassword(passwordForm);
             set({
                 passwordForm: { ...initialPasswordForm },
@@ -236,7 +273,9 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
             });
         } catch (error: unknown) {
             const errorMsg =
-                error instanceof Error ? error.message : 'Failed to change password';
+                error instanceof Error
+                    ? error.message
+                    : 'Failed to change password';
             console.error(errorMsg);
         }
     },

@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import {
     getContractDocumentContent,
     uploadContractTextDocument,
-} from '@/lib/services/supplier-contracts-service';
+} from '@/services/supplier-contracts-service';
 import { htmlToMarkdown, markdownToHtml } from '@/lib/contract-doc';
 import {
     AlertDialog,
@@ -33,7 +33,7 @@ import {
     updateSupplierContractStatus,
     approveSupplierContract,
     rejectSupplierContract,
-} from '@/lib/services/supplier-contracts-service';
+} from '@/services/supplier-contracts-service';
 import type { SupplierContract } from '@/types/supplier-contracts';
 
 const Page = () => {

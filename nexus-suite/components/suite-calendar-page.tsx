@@ -36,7 +36,7 @@ import {
 import type {
     CalendarActivity,
     CalendarKindMeta,
-} from '@/lib/services/calendar-service';
+} from '@/services/calendar-service';
 import { useToast } from '@/hooks/use-toast';
 
 // ─────────────────────────────────────────────────────────────

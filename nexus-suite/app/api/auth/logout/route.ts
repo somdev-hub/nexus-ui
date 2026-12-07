@@ -1,4 +1,4 @@
-import { COOKIE_NAMES, deleteSession } from '@/lib/better-auth';
+import { COOKIE_NAMES, deleteSession } from '@/lib/auth/better-auth';
 import { NextRequest, NextResponse } from 'next/server';
 
 const SESSION_COOKIE_NAME = COOKIE_NAMES.SESSION;

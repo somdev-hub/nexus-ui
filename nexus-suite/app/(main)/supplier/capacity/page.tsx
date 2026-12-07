@@ -47,11 +47,11 @@ import {
     deleteCapacity,
     getCapacities,
     updateCapacity,
-} from '@/lib/services/supplier-capacity-service';
+} from '@/services/supplier-capacity-service';
 import {
     getSupplierCatalogs,
     getVariants,
-} from '@/lib/services/supplier-catalog-service';
+} from '@/services/supplier-catalog-service';
 import type {
     ProductionCapacity,
     ProductVariant,
@@ -533,8 +533,9 @@ export default function CapacityPage() {
                             This will permanently delete the capacity period for
                             &ldquo;
                             {deleting?.catalogName ?? deleting?.productLine}
-                            &rdquo; ({formatDatePart(deleting?.periodStart)} →{' '}
-                            {formatDatePart(deleting?.periodEnd)}).
+                            &rdquo; ({formatDatePart(
+                                deleting?.periodStart
+                            )} → {formatDatePart(deleting?.periodEnd)}).
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

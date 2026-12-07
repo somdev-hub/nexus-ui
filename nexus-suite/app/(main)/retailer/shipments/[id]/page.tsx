@@ -14,18 +14,18 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
     createGoodsReceipt,
     getGoodsReceiptSource,
-} from '@/lib/services/procurement-extended-service';
+} from '@/services/procurement-extended-service';
 import {
     getRetailerAsnByShipment,
     getRetailerPod,
     type AsnDocument,
-} from '@/lib/services/counterparty-docs-service';
+} from '@/services/counterparty-docs-service';
 import {
     getShipmentById,
     getTrackingEvents,
     type Shipment,
     type TrackingEvent,
-} from '@/lib/services/shipment-service';
+} from '@/services/shipment-service';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { toast } from 'sonner';

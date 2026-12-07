@@ -11,9 +11,9 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useNotifications } from '@/hooks/use-notifications';
-import { resolveNotificationRoute } from '@/lib/notification-routes';
+import { resolveNotificationRoute } from '@/lib/notification/notification-routes';
 import { NotificationMessage } from '@/types/notifications';
-import { useAuth } from '@/lib/auth-context';
+import { useAuth } from '@/lib/auth/auth-context';
 
 export function NotificationBell() {
     const { user } = useAuth();

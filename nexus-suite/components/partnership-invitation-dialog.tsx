@@ -22,11 +22,11 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { LoadingButton } from '@/components/ui/loading-button';
-import { createRetailerInvitation } from '@/lib/services/partnership-invitations-service';
-import { createSupplierInvitation } from '@/lib/services/partnership-invitations-service';
-import { getRetailerSentInvitations } from '@/lib/services/partnership-invitations-service';
-import { getSupplierSentInvitations } from '@/lib/services/partnership-invitations-service';
-import { getOrganizationDirectory } from '@/lib/services/supplier-market-service';
+import { createRetailerInvitation } from '@/services/partnership-invitations-service';
+import { createSupplierInvitation } from '@/services/partnership-invitations-service';
+import { getRetailerSentInvitations } from '@/services/partnership-invitations-service';
+import { getSupplierSentInvitations } from '@/services/partnership-invitations-service';
+import { getOrganizationDirectory } from '@/services/supplier-market-service';
 import type { PartnershipInvitationContext } from '@/types/partnership-invitations';
 
 interface PartnershipInvitationDialogProps {

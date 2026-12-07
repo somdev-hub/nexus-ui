@@ -95,7 +95,10 @@ export function ChangePasswordDrawer() {
                                     }
                                     value={passwordForm.currentPassword}
                                     onChange={(e) =>
-                                        setPasswordForm('currentPassword', e.target.value)
+                                        setPasswordForm(
+                                            'currentPassword',
+                                            e.target.value
+                                        )
                                     }
                                     placeholder="Enter current password"
                                 />
@@ -126,7 +129,10 @@ export function ChangePasswordDrawer() {
                                     type={showNewPassword ? 'text' : 'password'}
                                     value={passwordForm.newPassword}
                                     onChange={(e) =>
-                                        setPasswordForm('newPassword', e.target.value)
+                                        setPasswordForm(
+                                            'newPassword',
+                                            e.target.value
+                                        )
                                     }
                                     placeholder="Enter new password (min 8 characters)"
                                 />
@@ -161,7 +167,10 @@ export function ChangePasswordDrawer() {
                                     }
                                     value={passwordForm.confirmPassword}
                                     onChange={(e) =>
-                                        setPasswordForm('confirmPassword', e.target.value)
+                                        setPasswordForm(
+                                            'confirmPassword',
+                                            e.target.value
+                                        )
                                     }
                                     placeholder="Confirm new password"
                                 />

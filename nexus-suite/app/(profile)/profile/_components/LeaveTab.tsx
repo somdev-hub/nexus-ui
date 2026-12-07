@@ -8,7 +8,8 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { TabsContent } from '@/components/ui/tabs';
-import type { UserProfile } from '@/lib/services/user-profile-service';
+import type { UserProfile } from '@/services/user-profile-service';
+import { humanizeEnum } from '../../../../lib/profile/profile-utils';
 
 type LeaveTabProps = { profile: UserProfile };
 
@@ -23,7 +24,7 @@ export function LeaveTab({ profile }: LeaveTabProps) {
                             <Card key={idx} className="p-4 gap-2">
                                 <CardHeader className="p-0">
                                     <CardTitle>
-                                        {record.leaveType || 'Leave'}
+                                        {humanizeEnum(record.leaveType)}
                                     </CardTitle>
                                     <CardDescription>
                                         Leave balance details.
@@ -77,11 +78,14 @@ export function LeaveTab({ profile }: LeaveTabProps) {
                                         <div className="flex justify-between items-start mb-2">
                                             <div>
                                                 <p className="text-sm font-medium">
-                                                    {record.leaveType ||
-                                                        'Leave'}
+                                                    {humanizeEnum(
+                                                        record.leaveType
+                                                    )}
                                                 </p>
                                                 <p className="text-xs text-muted-foreground">
-                                                    {record.leaveType || '-'}
+                                                    {record.leavesTaken || 0} of{' '}
+                                                    {record.totalLeaves || 0}{' '}
+                                                    used
                                                 </p>
                                             </div>
                                             <div className="text-right">

@@ -45,7 +45,7 @@ import {
     getSupplierContractsForSupplier,
     rejectSupplierContractAsSupplier,
     requestContractAmendmentsAsSupplier,
-} from '@/lib/services/supplier-contracts-supplier-service';
+} from '@/services/supplier-contracts-supplier-service';
 
 const SUPPLIER_STATUS_LABEL: Record<string, string> = {
     PENDING: 'Pending Your Decision',

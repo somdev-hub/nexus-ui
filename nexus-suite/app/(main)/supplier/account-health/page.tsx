@@ -10,7 +10,7 @@ import {
     getAllAccountHealth,
     getHealthSummary,
     getCustomerOrders,
-} from '@/lib/services/supplier-commercial-service';
+} from '@/services/supplier-commercial-service';
 import type {
     AccountHealth,
     AccountHealthSummary,

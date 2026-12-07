@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
-import { AuthProvider } from '@/lib/auth-context';
+import { AuthProvider } from '@/lib/auth/auth-context';
 import { ThemeProvider } from '@/components/theme-provider';
 import { CurrencySync } from '@/components/currency-sync';
 import { Toaster } from '@/components/ui/sonner';

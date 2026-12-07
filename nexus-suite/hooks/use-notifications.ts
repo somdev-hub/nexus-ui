@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { useAuth } from '@/lib/auth-context';
-import { notificationWebSocketService } from '@/lib/notification-websocket';
+import { useAuth } from '@/lib/auth/auth-context';
+import { notificationWebSocketService } from '@/lib/notification/notification-websocket';
 import { NotificationMessage, NotificationPush } from '@/types/notifications';
 
 export interface UseNotificationsOptions {

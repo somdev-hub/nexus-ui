@@ -13,7 +13,7 @@ import {
     ChartTooltipContent,
     type ChartConfig,
 } from '@/components/ui/chart';
-import type { FinancePeriod } from '@/lib/services/finances-service';
+import type { FinancePeriod } from '@/services/finances-service';
 import {
     Bar,
     BarChart,

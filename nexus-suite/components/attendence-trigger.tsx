@@ -3,7 +3,7 @@
 import {
     getAttendanceQuickUpdate,
     toggleAttendance,
-} from '@/lib/services/attendance-service';
+} from '@/services/attendance-service';
 import type {
     AttendanceQuickUpdateResponse,
     ToggleAttendanceResponse,

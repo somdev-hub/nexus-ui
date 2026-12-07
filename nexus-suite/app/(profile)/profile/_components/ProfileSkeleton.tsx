@@ -25,9 +25,7 @@ export function ProfileSkeleton() {
                     <div className="flex flex-col lg:flex-row lg:items-start lg:gap-8">
                         <div className="relative mb-4 shrink-0 lg:mb-0">
                             <Skeleton className="h-32 w-32 rounded-full" />
-                            <Skeleton
-                                className="absolute bottom-0 right-0 h-10 w-10 rounded-full"
-                            />
+                            <Skeleton className="absolute bottom-0 right-0 h-10 w-10 rounded-full" />
                         </div>
                         <div className="flex-1">
                             <div className="mb-2 flex items-baseline gap-2">

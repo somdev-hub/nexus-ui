@@ -1,4 +1,8 @@
-import { COOKIE_NAMES, createSession, getSession } from '@/lib/better-auth';
+import {
+    COOKIE_NAMES,
+    createSession,
+    getSession,
+} from '@/lib/auth/better-auth';
 import axios from 'axios';
 import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';

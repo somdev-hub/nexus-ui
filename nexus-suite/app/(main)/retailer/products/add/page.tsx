@@ -39,8 +39,8 @@ import {
     createProduct,
     getProductCategories,
     getProductBrands,
-} from '@/lib/services/products-service';
-import { getMaterials } from '@/lib/services/materials-service';
+} from '@/services/products-service';
+import { getMaterials } from '@/services/materials-service';
 import type { Material } from '@/types/materials';
 import type { ProductCreateRequest } from '@/types/products';
 
@@ -870,6 +870,7 @@ const Page = () => {
                                                                                     {
                                                                                         m.materialCode
                                                                                     }
+
                                                                                     )
                                                                                 </span>
                                                                             </label>

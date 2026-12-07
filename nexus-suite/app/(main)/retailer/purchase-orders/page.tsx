@@ -9,7 +9,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getPurchaseOrders } from '@/lib/services/purchase-orders-service';
+import { getPurchaseOrders } from '@/services/purchase-orders-service';
 import type { PaginatedResponse } from '@/types/paginated-response';
 import type { PurchaseOrder } from '@/types/purchase-orders';
 import { useCallback, useEffect, useState, type ComponentProps } from 'react';

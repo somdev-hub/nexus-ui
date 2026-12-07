@@ -54,26 +54,26 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
-import { getSupplierPartnerships } from '@/lib/services/org-partnerships-service';
+import { getSupplierPartnerships } from '@/services/org-partnerships-service';
 import {
     getSupplierCatalogs,
     getVariants,
     getPriceTiers,
-} from '@/lib/services/supplier-catalog-service';
+} from '@/services/supplier-catalog-service';
 import {
     getOrgAddresses,
     formatOrgAddress,
     orgAddressOptionLabel,
     type OrgAddress,
-} from '@/lib/services/org-profile-service';
-import apiClient from '@/lib/api-client';
+} from '@/services/org-profile-service';
+import apiClient from '@/lib/api-client/api-client';
 import {
     getConsignments,
     createConsignment,
     updateConsignment,
     fillConsignment,
     deleteConsignment,
-} from '@/lib/services/supplier-inventory-service';
+} from '@/services/supplier-inventory-service';
 import { useToast } from '@/hooks/use-toast';
 
 const buildConsignmentColumns = (

@@ -50,7 +50,7 @@ import {
 } from '@/components/ui/select';
 import { CatalogSelect } from '@/components/catalog-select';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
-import { getSupplierPartnerships } from '@/lib/services/org-partnerships-service';
+import { getSupplierPartnerships } from '@/services/org-partnerships-service';
 import { Textarea } from '@/components/ui/textarea';
 import {
     getForecasts,
@@ -58,7 +58,7 @@ import {
     updateForecast,
     deleteForecast,
     transitionForecast,
-} from '@/lib/services/supplier-commercial-service';
+} from '@/services/supplier-commercial-service';
 import { useToast } from '@/hooks/use-toast';
 import { useQuickCreateIntent } from '@/lib/quick-create';
 import { DatePicker } from '@/components/ui/date-picker';

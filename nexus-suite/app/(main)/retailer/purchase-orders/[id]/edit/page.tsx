@@ -26,7 +26,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
     getPurchaseOrderById,
     updatePurchaseOrder,
-} from '@/lib/services/purchase-orders-service';
+} from '@/services/purchase-orders-service';
 
 const poUpdateSchema = z.object({
     expectedDeliveryDate: z.string().optional(),

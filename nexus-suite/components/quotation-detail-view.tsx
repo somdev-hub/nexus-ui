@@ -14,7 +14,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import type { SupplierBrowseItem } from '@/lib/services/supplier-market-service';
+import type { SupplierBrowseItem } from '@/services/supplier-market-service';
 import type { SupplierQuotation } from '@/types/supplier';
 import {
     AssetPreviewDialog,

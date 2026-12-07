@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getLogisticsDashboard } from '@/lib/services/logistics-ops-service';
+import { getLogisticsDashboard } from '@/services/logistics-ops-service';
 import type { LogisticsDashboard } from '@/types/logistics-ops';
 import { useToast } from '@/hooks/use-toast';
 import { IconChartBar, IconTruck, IconDatabase } from '@tabler/icons-react';

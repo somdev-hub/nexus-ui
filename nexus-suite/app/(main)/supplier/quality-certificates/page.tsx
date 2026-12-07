@@ -35,7 +35,7 @@ import {
     createQualityCert,
     deleteQualityCert,
     getSupplierOrders,
-} from '@/lib/services/supplier-orders-service';
+} from '@/services/supplier-orders-service';
 import type { SupplierOrder } from '@/types/supplier';
 import type { ColumnDef } from '@tanstack/react-table';
 import { IconDotsVertical, IconTrash } from '@tabler/icons-react';

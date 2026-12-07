@@ -21,7 +21,7 @@ import { useToast } from '@/hooks/use-toast';
 import {
     getLogisticsDashboard,
     getMyShipmentBoard,
-} from '@/lib/services/logistics-ops-service';
+} from '@/services/logistics-ops-service';
 import type {
     LoadBoardShipment,
     LogisticsDashboard,

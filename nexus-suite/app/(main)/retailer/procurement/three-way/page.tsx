@@ -8,7 +8,7 @@ import {
     getMatchingSummary,
     canInvoice,
     performThreeWayMatch,
-} from '@/lib/services/procurement-extended-service';
+} from '@/services/procurement-extended-service';
 import type { ThreeWayMatchResult } from '@/types/procurement';
 import { useState } from 'react';
 import { toast } from 'sonner';

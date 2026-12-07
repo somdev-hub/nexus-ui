@@ -4,30 +4,26 @@
 // ============================================================================
 
 export type RequestType =
-    | "LEAVE_APPLICATION"
-    | "SALARY_ADVANCE"
-    | "RESIGNATION"
-    | "TRANSFER_REQUEST"
-    | "PROMOTION_REQUEST"
-    | "TRAINING_REQUEST"
-    | "BULK_REGULARIZATION"
-    | "WEEKLY_OFF";
+    | 'LEAVE_APPLICATION'
+    | 'SALARY_ADVANCE'
+    | 'RESIGNATION'
+    | 'TRANSFER_REQUEST'
+    | 'PROMOTION_REQUEST'
+    | 'TRAINING_REQUEST'
+    | 'BULK_REGULARIZATION'
+    | 'WEEKLY_OFF';
 
 export type RequestStatus =
-    | "OPEN"
-    | "SCRUTINY"
-    | "APPROVED"
-    | "REJECTED"
-    | "CLOSED";
+    'OPEN' | 'SCRUTINY' | 'APPROVED' | 'REJECTED' | 'CLOSED';
 
 export type LeaveType =
-    | "SICK_LEAVE"
-    | "BEREAVEMENT_LEAVE"
-    | "EARNED_LEAVE"
-    | "MATERNITY_LEAVE"
-    | "PATERNITY_LEAVE"
-    | "UNPAID_LEAVE"
-    | "COMPENSATORY_OFF";
+    | 'SICK_LEAVE'
+    | 'BEREAVEMENT_LEAVE'
+    | 'EARNED_LEAVE'
+    | 'MATERNITY_LEAVE'
+    | 'PATERNITY_LEAVE'
+    | 'UNPAID_LEAVE'
+    | 'COMPENSATORY_OFF';
 
 export interface TodayHrRequest {
     requestId: number;
@@ -63,6 +59,9 @@ export interface HrRequestItem {
     toDate?: string;
     checkInHours?: string;
     checkOutHours?: string;
+    halfDay?: boolean | null;
+    resolutionRemarks?: string | null;
+    resolvedOn?: string | null;
 }
 
 export interface HrRequestsResponse {

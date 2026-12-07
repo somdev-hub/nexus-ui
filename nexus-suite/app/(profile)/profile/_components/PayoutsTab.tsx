@@ -26,14 +26,18 @@ import { CentralizedDataTable } from '@/components/centralized-data-table';
 import { useTables, DEFAULT_TABLE_PAGE_SIZE } from '@/hooks/use-tables';
 import { TableSkeleton } from '@/components/ui/table-skeleton';
 import { formatMoney } from '@/lib/currency';
-import type { UserProfile } from '@/lib/services/user-profile-service';
+import type { UserProfile } from '@/services/user-profile-service';
 import {
     getEmployeePayouts,
     type EmployeePayout,
     type PayoutPaymentStatus,
-} from '@/lib/services/payouts-service';
+} from '@/services/payouts-service';
+import { has, invalidate, loadOnce, peek } from '@/services/page-cache';
 
-type PayoutsTabProps = { profile: UserProfile };
+type PayoutsTabProps = {
+    profile: UserProfile;
+    showFinancialFigures: boolean;
+};
 
 const MONTH_NAMES = [
     'January',
@@ -61,8 +65,8 @@ function formatPeriod(payout: EmployeePayout): string {
         monthIndex >= 0 && monthIndex < 12
             ? MONTH_NAMES[monthIndex]
             : payout.month
-                ? payout.month.charAt(0) + payout.month.slice(1).toLowerCase()
-                : '—';
+              ? payout.month.charAt(0) + payout.month.slice(1).toLowerCase()
+              : '—';
     return `${monthLabel} ${payout.year ?? ''}`.trim();
 }
 
@@ -110,47 +114,39 @@ function paySlipFileName(payout: EmployeePayout): string {
     );
 }
 
-export function PayoutsTab({ profile }: PayoutsTabProps) {
-    const [payouts, setPayouts] = useState<EmployeePayout[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-
+export function PayoutsTab({ profile, showFinancialFigures }: PayoutsTabProps) {
     const currency = profile.defaultCurrency || 'USD';
     const employeeId = profile.id;
+    const cacheKey = employeeId ? `profile:payouts:${employeeId}` : null;
 
-    // Async fetch; state updates happen after `await`, never synchronously in the effect.
-    const load = useCallback(async () => {
-        try {
-            const data = await getEmployeePayouts(employeeId);
-            setPayouts(data);
-            setError(null);
-        } catch (err) {
-            console.error('Failed to load payouts:', err);
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : 'Failed to load payouts. Please try again.'
-            );
-            setPayouts([]);
-        } finally {
-            setLoading(false);
-        }
-    }, [employeeId]);
+    // Seed from the page cache so remounting the tab never flashes a skeleton.
+    const [payouts, setPayouts] = useState<EmployeePayout[]>(() =>
+        cacheKey ? (peek<EmployeePayout[]>(cacheKey) ?? []) : []
+    );
+    const [loading, setLoading] = useState(() =>
+        cacheKey ? !has(cacheKey) : true
+    );
+    const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        // Guarded: only fetch when we have an employee id; does not re-run every render.
-        if (!employeeId) return;
+    // Network-fetches only on the first mount; tab switches reuse the cache.
+    const load = useCallback(
+        async (forceRefresh = false) => {
+            if (!cacheKey) return;
 
-        let cancelled = false;
+            if (!forceRefresh && has(cacheKey)) {
+                setLoading(false);
+                return;
+            }
+            if (forceRefresh) invalidate(cacheKey);
 
-        (async () => {
+            setLoading(true);
             try {
-                const data = await getEmployeePayouts(employeeId);
-                if (cancelled) return;
+                const data = await loadOnce(cacheKey, () =>
+                    getEmployeePayouts(employeeId)
+                );
                 setPayouts(data);
                 setError(null);
             } catch (err) {
-                if (cancelled) return;
                 console.error('Failed to load payouts:', err);
                 setError(
                     err instanceof Error
@@ -159,15 +155,16 @@ export function PayoutsTab({ profile }: PayoutsTabProps) {
                 );
                 setPayouts([]);
             } finally {
-                if (!cancelled) setLoading(false);
+                setLoading(false);
             }
-        })();
+        },
+        [cacheKey, employeeId]
+    );
 
-        return () => {
-            cancelled = true;
-        };
-    }, [employeeId]);
-
+    useEffect(() => {
+        // Defer so setState inside `load` is not synchronous within the effect.
+        queueMicrotask(() => void load());
+    }, [load]);
     const payoutColumns = useMemo<ColumnDef<EmployeePayout>[]>(
         () => [
             {
@@ -187,7 +184,9 @@ export function PayoutsTab({ profile }: PayoutsTabProps) {
                 accessorFn: (row) => row.netPay ?? 0,
                 cell: ({ row }) => (
                     <span className="font-semibold text-green-600">
-                        {formatMoney(row.original.netPay ?? 0, currency)}
+                        {showFinancialFigures
+                            ? formatMoney(row.original.netPay ?? 0, currency)
+                            : '***'}
                     </span>
                 ),
             },
@@ -195,13 +194,19 @@ export function PayoutsTab({ profile }: PayoutsTabProps) {
                 id: 'grossPay',
                 header: 'Gross pay',
                 accessorFn: (row) => row.grossPay ?? 0,
-                cell: ({ row }) => formatMoney(row.original.grossPay ?? 0, currency),
+                cell: ({ row }) =>
+                    showFinancialFigures
+                        ? formatMoney(row.original.grossPay ?? 0, currency)
+                        : '***',
             },
             {
                 id: 'totalBonuses',
                 header: 'Bonuses',
                 accessorFn: (row) => row.totalBonuses ?? 0,
-                cell: ({ row }) => formatMoney(row.original.totalBonuses ?? 0, currency),
+                cell: ({ row }) =>
+                    showFinancialFigures
+                        ? formatMoney(row.original.totalBonuses ?? 0, currency)
+                        : '***',
             },
             {
                 id: 'totalDeductions',
@@ -209,7 +214,12 @@ export function PayoutsTab({ profile }: PayoutsTabProps) {
                 accessorFn: (row) => row.totalDeductions ?? 0,
                 cell: ({ row }) => (
                     <span className="text-red-600">
-                        {formatMoney(row.original.totalDeductions ?? 0, currency)}
+                        {showFinancialFigures
+                            ? formatMoney(
+                                  row.original.totalDeductions ?? 0,
+                                  currency
+                              )
+                            : '***'}
                     </span>
                 ),
             },
@@ -272,7 +282,7 @@ export function PayoutsTab({ profile }: PayoutsTabProps) {
                 },
             },
         ],
-        [currency]
+        [currency, showFinancialFigures]
     );
 
     // Hooks must be called before any early returns
@@ -284,14 +294,18 @@ export function PayoutsTab({ profile }: PayoutsTabProps) {
     });
 
     const handleRetry = useCallback(() => {
-        setLoading(true);
         setError(null);
-        load();
+        void load(true);
     }, [load]);
 
     const stats = useMemo(() => {
-        const completed = payouts.filter((p) => p.paymentStatus === 'COMPLETED');
-        const totalPaid = completed.reduce((sum, p) => sum + (p.netPay ?? 0), 0);
+        const completed = payouts.filter(
+            (p) => p.paymentStatus === 'COMPLETED'
+        );
+        const totalPaid = completed.reduce(
+            (sum, p) => sum + (p.netPay ?? 0),
+            0
+        );
         const latest = payouts[0];
         return {
             count: payouts.length,
@@ -316,7 +330,9 @@ export function PayoutsTab({ profile }: PayoutsTabProps) {
                         {loading ? (
                             <Skeleton className="h-8 w-16" />
                         ) : (
-                            <p className="text-2xl font-bold">{stats.count}</p>
+                            <p className="text-2xl font-bold">
+                                {showFinancialFigures ? stats.count : '***'}
+                            </p>
                         )}
                     </CardContent>
                 </Card>
@@ -332,7 +348,9 @@ export function PayoutsTab({ profile }: PayoutsTabProps) {
                             <Skeleton className="h-8 w-24" />
                         ) : (
                             <p className="text-2xl font-bold text-green-600">
-                                {formatMoney(stats.totalPaid, currency)}
+                                {showFinancialFigures
+                                    ? formatMoney(stats.totalPaid, currency)
+                                    : '***'}
                             </p>
                         )}
                     </CardContent>
@@ -350,14 +368,21 @@ export function PayoutsTab({ profile }: PayoutsTabProps) {
                         ) : stats.latest ? (
                             <>
                                 <p className="text-2xl font-bold">
-                                    {formatMoney(stats.latest.netPay ?? 0, currency)}
+                                    {showFinancialFigures
+                                        ? formatMoney(
+                                              stats.latest.netPay ?? 0,
+                                              currency
+                                          )
+                                        : '***'}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
                                     {formatPeriod(stats.latest)}
                                 </p>
                             </>
                         ) : (
-                            <p className="text-sm text-muted-foreground">No payouts yet</p>
+                            <p className="text-sm text-muted-foreground">
+                                No payouts yet
+                            </p>
                         )}
                     </CardContent>
                 </Card>
@@ -376,7 +401,9 @@ export function PayoutsTab({ profile }: PayoutsTabProps) {
                         <TableSkeleton rows={6} />
                     ) : error ? (
                         <div className="flex flex-col items-center justify-center py-10 text-center">
-                            <p className="text-sm text-muted-foreground">{error}</p>
+                            <p className="text-sm text-muted-foreground">
+                                {error}
+                            </p>
                             <Button
                                 variant="outline"
                                 size="sm"

@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
     getCustomerOrders,
     getCustomerSummary,
-} from '@/lib/services/supplier-commercial-service';
+} from '@/services/supplier-commercial-service';
 import type { SupplierOrder, CustomerSummary } from '@/types/supplier';
 import type { PaginatedResponse } from '@/types/paginated-response';
 import { useTables } from '@/hooks/use-tables';

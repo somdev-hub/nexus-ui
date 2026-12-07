@@ -38,22 +38,22 @@ import {
     getGoodsReceiptSource,
     transitionGoodsReceipt,
     updateGoodsReceipt,
-} from '@/lib/services/procurement-extended-service';
+} from '@/services/procurement-extended-service';
 import {
     getPurchaseOrderById,
     getPurchaseOrders,
-} from '@/lib/services/purchase-orders-service';
+} from '@/services/purchase-orders-service';
 import {
     getRetailerAsnByPo,
     getRetailerAsnByPoNumber,
     getRetailerAsnByShipment,
     getRetailerAsns,
     type AsnDocument,
-} from '@/lib/services/counterparty-docs-service';
+} from '@/services/counterparty-docs-service';
 import {
     getRetailerCoreShipments,
     type Shipment,
-} from '@/lib/services/shipment-service';
+} from '@/services/shipment-service';
 import type {
     GoodsReceipt,
     GoodsReceiptPaginatedResponse,

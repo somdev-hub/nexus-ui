@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { CounterpartyPod } from '@/lib/services/counterparty-docs-service';
+import type { CounterpartyPod } from '@/services/counterparty-docs-service';
 
 interface PodSectionProps {
     fetchPod: () => Promise<CounterpartyPod | null>;

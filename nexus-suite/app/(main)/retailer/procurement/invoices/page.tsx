@@ -39,15 +39,15 @@ import {
     createSuiteIntent,
     listSuiteIntents,
     suiteIdempotencyKey,
-} from '@/lib/services/payments-service';
+} from '@/services/payments-service';
 import type { SuiteIntent } from '@/types/payments';
 import {
     getInvoiceById,
     getInvoices,
     transitionInvoice,
-} from '@/lib/services/procurement-extended-service';
+} from '@/services/procurement-extended-service';
 import type { Invoice } from '@/types/procurement';
-import { parseChargesBreakdown } from '@/lib/services/supplier-invoices-service';
+import { parseChargesBreakdown } from '@/services/supplier-invoices-service';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';

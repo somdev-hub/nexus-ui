@@ -57,7 +57,7 @@ import { DEFAULT_TABLE_PAGE_SIZE, useTables } from '@/hooks/use-tables';
 import {
     cancelPurchaseOrder,
     transitionPurchaseOrder,
-} from '@/lib/services/purchase-orders-service';
+} from '@/services/purchase-orders-service';
 import type { PurchaseOrder as ApiPurchaseOrder } from '@/types/purchase-orders';
 import { format } from 'date-fns';
 import Link from 'next/link';

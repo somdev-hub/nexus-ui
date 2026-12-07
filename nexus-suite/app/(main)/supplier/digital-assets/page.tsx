@@ -47,7 +47,7 @@ import {
     createDigitalAsset,
     uploadDigitalAssetFile,
     deleteDigitalAsset,
-} from '@/lib/services/supplier-catalog-service';
+} from '@/services/supplier-catalog-service';
 import {
     AssetPreviewDialog,
     type PreviewableAsset,

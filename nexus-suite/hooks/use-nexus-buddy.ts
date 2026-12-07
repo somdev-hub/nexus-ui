@@ -1,7 +1,7 @@
 'use client';
 
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/lib/auth-context';
+import { useAuth } from '@/lib/auth/auth-context';
 import {
     createConversation,
     deleteServerConversation,
@@ -9,7 +9,7 @@ import {
     getConversations,
     nexusBuddyChat,
     updateConversation,
-} from '@/lib/nexus-buddy-service';
+} from '@/services/nexus-buddy-service';
 import type {
     ChatMessage,
     NexusBuddyChatRequest,

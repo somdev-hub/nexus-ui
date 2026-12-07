@@ -50,7 +50,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
-import { updateSupplierContractStatus } from '@/lib/services/supplier-contracts-service';
+import { updateSupplierContractStatus } from '@/services/supplier-contracts-service';
 import { format } from 'date-fns';
 import Link from 'next/link';
 import { Field } from './ui/field';

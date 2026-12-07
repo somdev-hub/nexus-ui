@@ -24,7 +24,7 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { Edit, Loader2, X } from 'lucide-react';
 import { useProfileStore } from '@/store/profileStore';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
-import { GENDER_OPTIONS } from './profile-utils';
+import { GENDER_OPTIONS } from '../../../../lib/profile/profile-utils';
 
 function toLocalDate(value: string | undefined): Date | undefined {
     if (!value) return undefined;
@@ -131,7 +131,10 @@ export function EditProfileDrawer() {
                                             className="h-10 bg-background"
                                             value={editForm.phone}
                                             onChange={(e) =>
-                                                setEditForm('phone', e.target.value)
+                                                setEditForm(
+                                                    'phone',
+                                                    e.target.value
+                                                )
                                             }
                                             placeholder="e.g. +91 98765 43210"
                                         />

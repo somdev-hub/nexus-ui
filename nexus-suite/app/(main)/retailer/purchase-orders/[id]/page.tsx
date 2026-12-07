@@ -31,12 +31,12 @@ import {
 import {
     getPurchaseOrderById,
     transitionPurchaseOrder,
-} from '@/lib/services/purchase-orders-service';
+} from '@/services/purchase-orders-service';
 import {
     browseSupplierCatalog,
     type SupplierBrowseItem,
-} from '@/lib/services/supplier-market-service';
-import { getRetailerQuotationById } from '@/lib/services/counterparty-docs-service';
+} from '@/services/supplier-market-service';
+import { getRetailerQuotationById } from '@/services/counterparty-docs-service';
 import type { PurchaseOrder } from '@/types/purchase-orders';
 import type { SupplierQuotation } from '@/types/supplier';
 

@@ -34,7 +34,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
     getSupplierContractById,
     updateSupplierContract,
-} from '@/lib/services/supplier-contracts-service';
+} from '@/services/supplier-contracts-service';
 import { parseOptionalFloat, parseOptionalInt } from '@/lib/utils';
 import { CURRENCIES } from '@/lib/currency';
 

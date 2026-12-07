@@ -9,7 +9,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getAbcAnalysis } from '@/lib/services/stock-service';
+import { getAbcAnalysis } from '@/services/stock-service';
 import type { AbcAnalysis, AbcItem } from '@/types/stock';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';

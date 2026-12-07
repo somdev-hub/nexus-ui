@@ -8,7 +8,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { TabsContent } from '@/components/ui/tabs';
-import type { UserProfile } from '@/lib/services/user-profile-service';
+import type { UserProfile } from '@/services/user-profile-service';
 import { AttendanceCalendar } from './AttendanceCalendar';
 
 type AttendanceTabProps = { profile: UserProfile };
@@ -23,15 +23,15 @@ export function AttendanceTab({ profile }: AttendanceTabProps) {
                     <div className="lg:col-span-4 flex flex-col gap-4">
                         <Card className="p-4 gap-2">
                             <CardHeader className="p-0">
-                                <CardTitle>This Month</CardTitle>
+                                <CardTitle>Summary</CardTitle>
                                 <CardDescription>
-                                    Attendance summary for the current month.
+                                    Attendance across all recorded days.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="p-0 space-y-4">
                                 <div className="space-y-1 p-3 rounded-lg bg-muted/50 border border-border/50">
                                     <p className="text-xs text-muted-foreground uppercase tracking-wider">
-                                        Total Days
+                                        Days Recorded
                                     </p>
                                     <p className="text-2xl font-bold">
                                         {profile.attendanceRecords.length}

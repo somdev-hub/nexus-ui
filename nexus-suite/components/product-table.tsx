@@ -15,7 +15,7 @@ import {
 import type { ColumnDef } from '@tanstack/react-table';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
-import { createProduct, deleteProduct } from '@/lib/services/products-service';
+import { createProduct, deleteProduct } from '@/services/products-service';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

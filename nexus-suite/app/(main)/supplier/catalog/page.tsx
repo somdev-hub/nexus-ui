@@ -49,7 +49,7 @@ import {
     getSupplierCatalogs,
     transitionCatalogStatus,
     updateSupplierCatalog,
-} from '@/lib/services/supplier-catalog-service';
+} from '@/services/supplier-catalog-service';
 import type { PaginatedResponse } from '@/types/paginated-response';
 import type { SupplierCatalog } from '@/types/supplier';
 import {

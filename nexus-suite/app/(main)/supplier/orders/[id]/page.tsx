@@ -30,13 +30,13 @@ import { Textarea } from '@/components/ui/textarea';
 import {
     acknowledgeOrder,
     getSupplierOrderById,
-} from '@/lib/services/supplier-orders-service';
+} from '@/services/supplier-orders-service';
 import PartialShipmentDialog from '@/components/supplier-handover-dialog';
 import {
     getSupplierAsnByPo,
     getSupplierPod,
-} from '@/lib/services/counterparty-docs-service';
-import { getSupplierCatalogs } from '@/lib/services/supplier-catalog-service';
+} from '@/services/counterparty-docs-service';
+import { getSupplierCatalogs } from '@/services/supplier-catalog-service';
 import PodSection from '@/components/pod-section';
 import { useToast } from '@/hooks/use-toast';
 import type { SupplierOrder, SupplierCatalog } from '@/types/supplier';

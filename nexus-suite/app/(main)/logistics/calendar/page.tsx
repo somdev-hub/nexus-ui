@@ -5,7 +5,7 @@ import '@/app/suite-calendar.css';
 import {
     LOGISTICS_CALENDAR_KINDS,
     getLogisticsCalendarActivities,
-} from '@/lib/services/calendar-service';
+} from '@/services/calendar-service';
 
 export default function LogisticsCalendarRoutePage() {
     return (

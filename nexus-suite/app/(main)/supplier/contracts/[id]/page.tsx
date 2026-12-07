@@ -30,7 +30,7 @@ import {
     getSupplierContractDocumentContent,
     rejectSupplierContractAsSupplier,
     requestContractAmendmentsAsSupplier,
-} from '@/lib/services/supplier-contracts-supplier-service';
+} from '@/services/supplier-contracts-supplier-service';
 import { markdownToHtml } from '@/lib/contract-doc';
 
 const SUPPLIER_STATUS_LABEL: Record<string, string> = {

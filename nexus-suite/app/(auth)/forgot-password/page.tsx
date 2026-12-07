@@ -86,16 +86,27 @@ export default function ForgotPasswordPage() {
             });
             const json = await res.json().catch(() => ({}));
             if (!res.ok) {
-                throw new Error(json.error || json.message || 'Request failed. Please try again.');
+                throw new Error(
+                    json.error ||
+                        json.message ||
+                        'Request failed. Please try again.'
+                );
             }
 
             setEmail(trimmedEmail);
 
-            if (json.requiresSelection && Array.isArray(json.candidates) && json.candidates.length > 0) {
+            if (
+                json.requiresSelection &&
+                Array.isArray(json.candidates) &&
+                json.candidates.length > 0
+            ) {
                 setCandidates(json.candidates as AccountCandidate[]);
                 setSelectedUserId('');
                 setStep('select');
-                setInfo(json.message || 'Multiple accounts use this email. Please choose the account to reset.');
+                setInfo(
+                    json.message ||
+                        'Multiple accounts use this email. Please choose the account to reset.'
+                );
                 return;
             }
 
@@ -108,7 +119,11 @@ export default function ForgotPasswordPage() {
             );
             setCooldown(RESEND_COOLDOWN_SECONDS);
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Request failed. Please try again.');
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : 'Request failed. Please try again.'
+            );
         } finally {
             if (isResend) setResending(false);
             else setLoading(false);
@@ -132,7 +147,11 @@ export default function ForgotPasswordPage() {
             });
             const json = await res.json().catch(() => ({}));
             if (!res.ok) {
-                throw new Error(json.error || json.message || 'Request failed. Please try again.');
+                throw new Error(
+                    json.error ||
+                        json.message ||
+                        'Request failed. Please try again.'
+                );
             }
             if (json.requiresSelection) {
                 setCandidates((json.candidates as AccountCandidate[]) ?? []);
@@ -143,7 +162,11 @@ export default function ForgotPasswordPage() {
             setInfo('We sent a 6-digit code to the email address on file.');
             setCooldown(RESEND_COOLDOWN_SECONDS);
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Request failed. Please try again.');
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : 'Request failed. Please try again.'
+            );
         } finally {
             setLoading(false);
         }
@@ -175,11 +198,19 @@ export default function ForgotPasswordPage() {
             });
             const json = await res.json().catch(() => ({}));
             if (!res.ok) {
-                throw new Error(json.error || json.message || 'Reset failed. Please try again.');
+                throw new Error(
+                    json.error ||
+                        json.message ||
+                        'Reset failed. Please try again.'
+                );
             }
             setStep('done');
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Reset failed. Please try again.');
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : 'Reset failed. Please try again.'
+            );
         } finally {
             setLoading(false);
         }
@@ -236,23 +267,45 @@ export default function ForgotPasswordPage() {
                         )}
                     </div>
                     <CardTitle className="text-2xl">{title}</CardTitle>
-                    <p className="text-sm text-muted-foreground">{description}</p>
+                    <p className="text-sm text-muted-foreground">
+                        {description}
+                    </p>
                 </CardHeader>
 
                 <CardContent className="space-y-4 p-0">
                     {step !== 'done' && (
                         <div className="flex items-center gap-2 text-xs font-medium">
-                            <span className={step === 'email' ? 'text-primary' : 'text-muted-foreground'}>1. Email</span>
+                            <span
+                                className={
+                                    step === 'email'
+                                        ? 'text-primary'
+                                        : 'text-muted-foreground'
+                                }
+                            >
+                                1. Email
+                            </span>
                             <span className="h-px flex-1 bg-border" />
                             {needsSelection && (
                                 <>
-                                    <span className={step === 'select' ? 'text-primary' : 'text-muted-foreground'}>
+                                    <span
+                                        className={
+                                            step === 'select'
+                                                ? 'text-primary'
+                                                : 'text-muted-foreground'
+                                        }
+                                    >
                                         2. Account
                                     </span>
                                     <span className="h-px flex-1 bg-border" />
                                 </>
                             )}
-                            <span className={step === 'reset' ? 'text-primary' : 'text-muted-foreground'}>
+                            <span
+                                className={
+                                    step === 'reset'
+                                        ? 'text-primary'
+                                        : 'text-muted-foreground'
+                                }
+                            >
                                 {verifyStepNumber} Verify
                             </span>
                         </div>
@@ -285,16 +338,23 @@ export default function ForgotPasswordPage() {
                                         placeholder="you@company.com"
                                         className="pl-9"
                                         value={email}
-                                        onChange={(event) => setEmail(event.target.value)}
+                                        onChange={(event) =>
+                                            setEmail(event.target.value)
+                                        }
                                         onKeyDown={(event) => {
-                                            if (event.key === 'Enter') void sendOtp();
+                                            if (event.key === 'Enter')
+                                                void sendOtp();
                                         }}
                                         disabled={loading}
                                     />
                                 </div>
                             </div>
 
-                            <Button className="w-full" onClick={() => void sendOtp()} disabled={loading}>
+                            <Button
+                                className="w-full"
+                                onClick={() => void sendOtp()}
+                                disabled={loading}
+                            >
                                 {loading ? (
                                     <>
                                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -323,15 +383,23 @@ export default function ForgotPasswordPage() {
                                 <Label htmlFor="account">Account</Label>
                                 <Select
                                     value={selectedUserId}
-                                    onValueChange={(value) => setSelectedUserId(value ?? '')}
+                                    onValueChange={(value) =>
+                                        setSelectedUserId(value ?? '')
+                                    }
                                     disabled={loading}
                                 >
-                                    <SelectTrigger id="account" className="w-full">
+                                    <SelectTrigger
+                                        id="account"
+                                        className="w-full"
+                                    >
                                         <SelectValue placeholder="Select an account" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {candidates.map((candidate) => (
-                                            <SelectItem key={candidate.id} value={String(candidate.id)}>
+                                            <SelectItem
+                                                key={candidate.id}
+                                                value={String(candidate.id)}
+                                            >
                                                 {candidate.fullName}
                                             </SelectItem>
                                         ))}
@@ -382,7 +450,13 @@ export default function ForgotPasswordPage() {
                                     placeholder="123456"
                                     className="text-center text-lg tracking-[0.5em]"
                                     value={otp}
-                                    onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                                    onChange={(event) =>
+                                        setOtp(
+                                            event.target.value
+                                                .replace(/\D/g, '')
+                                                .slice(0, 6)
+                                        )
+                                    }
                                     disabled={loading}
                                 />
                             </div>
@@ -393,51 +467,91 @@ export default function ForgotPasswordPage() {
                                     <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                     <Input
                                         id="password"
-                                        type={showPassword ? 'text' : 'password'}
+                                        type={
+                                            showPassword ? 'text' : 'password'
+                                        }
                                         autoComplete="new-password"
                                         placeholder="At least 8 characters"
                                         className="pl-9 pr-10"
                                         value={password}
-                                        onChange={(event) => setPassword(event.target.value)}
+                                        onChange={(event) =>
+                                            setPassword(event.target.value)
+                                        }
                                         disabled={loading}
                                     />
                                     <button
                                         type="button"
-                                        onClick={() => setShowPassword((value) => !value)}
+                                        onClick={() =>
+                                            setShowPassword((value) => !value)
+                                        }
                                         className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
-                                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                        aria-label={
+                                            showPassword
+                                                ? 'Hide password'
+                                                : 'Show password'
+                                        }
                                     >
-                                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                        {showPassword ? (
+                                            <EyeOff className="h-4 w-4" />
+                                        ) : (
+                                            <Eye className="h-4 w-4" />
+                                        )}
                                     </button>
                                 </div>
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="confirmPassword">Confirm new password</Label>
+                                <Label htmlFor="confirmPassword">
+                                    Confirm new password
+                                </Label>
                                 <div className="relative">
                                     <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                     <Input
                                         id="confirmPassword"
-                                        type={showConfirmPassword ? 'text' : 'password'}
+                                        type={
+                                            showConfirmPassword
+                                                ? 'text'
+                                                : 'password'
+                                        }
                                         autoComplete="new-password"
                                         placeholder="Re-enter your password"
                                         className="pl-9 pr-10"
                                         value={confirmPassword}
-                                        onChange={(event) => setConfirmPassword(event.target.value)}
+                                        onChange={(event) =>
+                                            setConfirmPassword(
+                                                event.target.value
+                                            )
+                                        }
                                         disabled={loading}
                                     />
                                     <button
                                         type="button"
-                                        onClick={() => setShowConfirmPassword((value) => !value)}
+                                        onClick={() =>
+                                            setShowConfirmPassword(
+                                                (value) => !value
+                                            )
+                                        }
                                         className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
-                                        aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                                        aria-label={
+                                            showConfirmPassword
+                                                ? 'Hide password'
+                                                : 'Show password'
+                                        }
                                     >
-                                        {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                        {showConfirmPassword ? (
+                                            <EyeOff className="h-4 w-4" />
+                                        ) : (
+                                            <Eye className="h-4 w-4" />
+                                        )}
                                     </button>
                                 </div>
                             </div>
 
-                            <Button className="w-full" onClick={() => void resetPassword()} disabled={loading}>
+                            <Button
+                                className="w-full"
+                                onClick={() => void resetPassword()}
+                                disabled={loading}
+                            >
                                 {loading ? (
                                     <>
                                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -493,7 +607,10 @@ export default function ForgotPasswordPage() {
                                     Your password has been reset successfully.
                                 </p>
                             </div>
-                            <Button className="w-full" onClick={() => router.push('/login')}>
+                            <Button
+                                className="w-full"
+                                onClick={() => router.push('/login')}
+                            >
                                 Back to sign in
                             </Button>
                         </div>

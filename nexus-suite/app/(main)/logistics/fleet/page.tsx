@@ -74,7 +74,7 @@ import {
     transitionMaintenanceStatus,
     updateFleetAsset,
     updateMaintenanceRecord,
-} from '@/lib/services/logistics-ops-service';
+} from '@/services/logistics-ops-service';
 import type {
     Driver,
     DriverOnboardPayload,

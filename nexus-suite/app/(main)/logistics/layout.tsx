@@ -1,5 +1,5 @@
 'use client';
-import { ProtectedRoute } from '@/lib/protected-route';
+import { ProtectedRoute } from '@/lib/auth/protected-route';
 
 export default function LogisticsLayout({
     children,

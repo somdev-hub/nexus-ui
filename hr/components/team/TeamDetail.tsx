@@ -5,6 +5,7 @@ import {
 	Building2,
 	ChevronLeft,
 	Edit2,
+	History,
 	Settings,
 	Share2,
 	Trash2,
@@ -12,12 +13,29 @@ import {
 	UserPlus,
 	Users
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { getPreviousTeamMembers } from "@/lib/auth-service";
 import { TeamForm } from "./TeamForm";
 import { TeamMemberCard } from "./TeamMemberCard";
 import { TeamHierarchyCanvas } from "./TeamHierarchyCanvas";
 import { TeamManagementDialog } from "./TeamManagementDialog";
+
+const formatLeftDate = (value?: string) => {
+	if (!value) return "Unknown date";
+	const date = new Date(value);
+	if (Number.isNaN(date.getTime())) return value;
+	return date.toLocaleDateString("en-US", {
+		month: "short",
+		day: "numeric",
+		year: "numeric",
+	});
+};
+
+const roleLabel = (role: string) => {
+	const label = role.toLowerCase().replace(/_/g, " ");
+	return label.charAt(0).toUpperCase() + label.slice(1);
+};
 
 interface TeamDetailProps {
 	team: Team | null;
@@ -72,6 +90,32 @@ export function TeamDetail({
 	const [memberToRemove, setMemberToRemove] = useState<number | null>(null);
 	const [isDeleteTeamDialogOpen, setIsDeleteTeamDialogOpen] = useState(false);
 	const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null);
+	const [previousMembers, setPreviousMembers] = useState<TeamMember[]>([]);
+
+	// Previous members are fetched from their own endpoint; refetch when the
+	// active roster changes so a removal shows up immediately.
+	const teamId = team?.teamId;
+	useEffect(() => {
+		if (!teamId) return;
+
+		let cancelled = false;
+
+		(async () => {
+			try {
+				const data = await getPreviousTeamMembers(teamId);
+				if (!cancelled) setPreviousMembers(data);
+			} catch (err) {
+				if (!cancelled) {
+					console.error("[TeamDetail] Failed to load previous members:", err);
+					setPreviousMembers([]);
+				}
+			}
+		})();
+
+		return () => {
+			cancelled = true;
+		};
+	}, [teamId, members]);
 
 	const handleAddMember = async (data: any) => {
 		if (!team) return;
@@ -345,6 +389,52 @@ export function TeamDetail({
 								</button>
 							</div>
 						)}
+
+						{previousMembers.length > 0 && (
+							<div className="space-y-3 border-t border-gray-200 pt-4">
+								<div className="flex flex-wrap items-center justify-between gap-2">
+									<h3 className="text-lg font-medium text-gray-900 flex items-center gap-2">
+										<History className="w-4 h-4 text-gray-400" />
+										Previous Members ({previousMembers.length})
+									</h3>
+									<span className="text-xs text-gray-500">
+										Members who left this team
+									</span>
+								</div>
+
+								<div className="space-y-2">
+									{previousMembers.map((member) => (
+										<div
+											key={member.id}
+											className="flex flex-wrap items-center justify-between gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200"
+										>
+											<div className="flex items-center gap-3 min-w-0">
+												<div className="w-9 h-9 shrink-0 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium text-gray-500">
+													{(member.user?.name || "?").charAt(0).toUpperCase()}
+												</div>
+												<div className="min-w-0">
+													<p className="text-sm font-medium text-gray-700 truncate">
+														{member.user?.name || "Unknown member"}
+													</p>
+													<p className="text-xs text-gray-500 truncate">
+														{member.teamPosition || roleLabel(member.role)}
+														{member.user?.email ? ` · ${member.user.email}` : ""}
+													</p>
+												</div>
+											</div>
+											<div className="flex items-center gap-2 shrink-0">
+												<span className="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-gray-200 text-gray-600">
+													{roleLabel(member.role)}
+												</span>
+												<span className="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-red-50 text-red-600 border border-red-100">
+													Left {formatLeftDate(member.leftAt)}
+												</span>
+											</div>
+										</div>
+									))}
+								</div>
+							</div>
+						)}
 					</div>
 				)}
 
@@ -483,7 +573,7 @@ export function TeamDetail({
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>Remove Team Member</AlertDialogTitle>
-						<AlertDialogDescription>Are you sure you want to remove this member from the team? This action cannot be undone.</AlertDialogDescription>
+						<AlertDialogDescription>Are you sure you want to remove this member from the team? They will be moved to Previous Members with the date they left and can be added again later.</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
 						<AlertDialogCancel>Cancel</AlertDialogCancel>

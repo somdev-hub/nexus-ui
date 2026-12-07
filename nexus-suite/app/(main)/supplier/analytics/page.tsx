@@ -15,10 +15,10 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getSupplierDashboard } from '@/lib/services/supplier-analytics-service';
-import { getCapacitySummary } from '@/lib/services/supplier-capacity-service';
-import { getOrderSummary } from '@/lib/services/supplier-orders-service';
-import { getQuotationSummary } from '@/lib/services/supplier-commercial-service';
+import { getSupplierDashboard } from '@/services/supplier-analytics-service';
+import { getCapacitySummary } from '@/services/supplier-capacity-service';
+import { getOrderSummary } from '@/services/supplier-orders-service';
+import { getQuotationSummary } from '@/services/supplier-commercial-service';
 import { useToast } from '@/hooks/use-toast';
 
 const ORDER_METRICS: Array<{ key: keyof OrderSummary; label: string }> = [

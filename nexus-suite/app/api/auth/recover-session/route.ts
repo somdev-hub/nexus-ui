@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import axios from 'axios';
-import { createSession, getSession } from '@/lib/better-auth';
-import { COOKIE_NAMES } from '@/lib/better-auth';
+import { createSession, getSession } from '@/lib/auth/better-auth';
+import { COOKIE_NAMES } from '@/lib/auth/better-auth';
 import { randomUUID } from 'crypto';
 
 const SESSION_COOKIE_NAME = COOKIE_NAMES.SESSION;

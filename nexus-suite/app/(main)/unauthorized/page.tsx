@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/card';
 import Link from 'next/link';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
-import { getDashboardPathForOrgType } from '@/lib/services/organization-service';
+import { getDashboardPathForOrgType } from '@/services/organization-service';
 
 export default function UnauthorizedPage() {
     const { orgType } = useUserMetadata();

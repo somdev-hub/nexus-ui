@@ -4,9 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Camera, Edit, LogOut } from 'lucide-react';
+import { Camera, Edit, KeyRound, LogOut } from 'lucide-react';
 import Image from 'next/image';
-import { getInitials } from './profile-utils';
+import { getInitials } from '../../../../lib/profile/profile-utils';
 
 type ProfileHeroProps = {
     avatar: string;
@@ -16,6 +16,7 @@ type ProfileHeroProps = {
     displayOrgName: string;
     displayOrgType: string;
     onEditProfile: () => void;
+    onChangePassword: () => void;
     onLogout: () => void;
     onEditAvatar: () => void;
 };
@@ -28,6 +29,7 @@ export function ProfileHero({
     displayOrgName,
     displayOrgType,
     onEditProfile,
+    onChangePassword,
     onLogout,
     onEditAvatar,
 }: ProfileHeroProps) {
@@ -46,6 +48,14 @@ export function ProfileHero({
                     <Button variant="outline" size="sm" onClick={onEditProfile}>
                         <Edit className="mr-2 size-4" />
                         Edit Profile
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={onChangePassword}
+                    >
+                        <KeyRound className="mr-2 size-4" />
+                        Change Password
                     </Button>
                     <Button variant="outline" size="sm" onClick={onLogout}>
                         <LogOut className="mr-2 size-4" />

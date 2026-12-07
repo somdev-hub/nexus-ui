@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 import { useUserMetadata } from '@/hooks/use-user-metadata';
-import { chatService } from '@/lib/services';
+import { chatService } from '@/services';
 import type { ChatConversation } from '@/types/chat';
 
 export function ChatNotificationListener() {

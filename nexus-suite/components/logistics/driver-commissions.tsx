@@ -29,7 +29,7 @@ import {
     getDriverCommissionRows,
     payDriverCommission,
     payDriverCommissions,
-} from '@/lib/services/logistics-ops-service';
+} from '@/services/logistics-ops-service';
 import type {
     DriverCommissionItem,
     DriverCommissionRow,

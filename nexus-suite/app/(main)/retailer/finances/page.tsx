@@ -19,7 +19,7 @@ import {
     getRetailerFinanceSummary,
     getRetailerTransactions,
     type FinancePeriod,
-} from '@/lib/services/finances-service';
+} from '@/services/finances-service';
 import type { FinanceTxnPage, RetailerFinanceSummary } from '@/types/finances';
 import {
     AlertTriangle,

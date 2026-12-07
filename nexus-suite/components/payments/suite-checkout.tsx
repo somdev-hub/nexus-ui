@@ -35,8 +35,8 @@ import {
     getMockReceipt,
     getSuiteIntentByRef,
     paySuiteIntent,
-} from '@/lib/services/payments-service';
-import { getBillingQuote } from '@/lib/services/billing-service';
+} from '@/services/payments-service';
+import { getBillingQuote } from '@/services/billing-service';
 import type {
     MockPaymentMethod,
     MockReceipt,

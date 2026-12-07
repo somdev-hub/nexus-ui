@@ -3,8 +3,8 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SuiteCheckout } from '@/components/payments/suite-checkout';
-import { markBillingQuotePaid } from '@/lib/services/billing-service';
-import { transitionInvoice } from '@/lib/services/procurement-extended-service';
+import { markBillingQuotePaid } from '@/services/billing-service';
+import { transitionInvoice } from '@/services/procurement-extended-service';
 import type { SuiteIntent } from '@/types/payments';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';

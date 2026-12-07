@@ -21,7 +21,7 @@ import {
 import {
     getOrganizationDetails,
     updateOrganizationCurrency,
-} from '@/lib/services/organization-service';
+} from '@/services/organization-service';
 import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';

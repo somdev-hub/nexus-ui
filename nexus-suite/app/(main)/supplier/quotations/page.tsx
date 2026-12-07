@@ -44,14 +44,14 @@ import { useToast } from '@/hooks/use-toast';
 import { Money } from '@/components/money';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
 import { useQuickCreateIntent } from '@/lib/quick-create';
-import { getSupplierCatalogs } from '@/lib/services/supplier-catalog-service';
+import { getSupplierCatalogs } from '@/services/supplier-catalog-service';
 import {
     createQuotation,
     deleteQuotation,
     getQuotations,
     transitionQuotation,
     updateQuotation,
-} from '@/lib/services/supplier-commercial-service';
+} from '@/services/supplier-commercial-service';
 import {
     buildQuotationPayload,
     emptyQuotationForm,

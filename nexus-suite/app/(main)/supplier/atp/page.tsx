@@ -13,7 +13,7 @@ import { CatalogSelect } from '@/components/catalog-select';
 import {
     getAtpForCatalog,
     getAtpForProductLine,
-} from '@/lib/services/supplier-capacity-service';
+} from '@/services/supplier-capacity-service';
 import { useToast } from '@/hooks/use-toast';
 
 export default function AtpPage() {

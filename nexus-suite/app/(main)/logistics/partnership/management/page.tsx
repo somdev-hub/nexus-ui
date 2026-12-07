@@ -40,11 +40,11 @@ import {
     getLogisticsPartnerships,
     updateLogisticsPartnership,
     type OrgPartnership,
-} from '@/lib/services/org-partnerships-service';
+} from '@/services/org-partnerships-service';
 import {
     getOrganizationDirectory,
     type SupplierDirectoryEntry,
-} from '@/lib/services/supplier-market-service';
+} from '@/services/supplier-market-service';
 import {
     capacityUnitLabel,
     formatUnitSpecs,
@@ -52,7 +52,7 @@ import {
     createCapacityForecast,
     isUnitizedCapacityUnit,
     CAPACITY_UNITS,
-} from '@/lib/services/logistics-ops-service';
+} from '@/services/logistics-ops-service';
 import type { CapacityForecast } from '@/types/logistics-ops';
 import {
     activateLogisticsPartnership,
@@ -60,12 +60,12 @@ import {
     getPartnershipQuotations,
     getPartnershipRoutes,
     terminateLogisticsPartnership,
-} from '@/lib/services/logistics-partnership-service';
+} from '@/services/logistics-partnership-service';
 import type {
     LogisticsPartnershipQuotation,
     PrivateRouteRow,
-} from '@/lib/services/supplier-logistics-service';
-import { parseDesiredRoutes } from '@/lib/services/supplier-handover-service';
+} from '@/services/supplier-logistics-service';
+import { parseDesiredRoutes } from '@/services/supplier-handover-service';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -73,7 +73,7 @@ import {
     getDisplayCurrency,
     normalizeCurrency,
 } from '@/lib/currency';
-import { getOrganizationDetails } from '@/lib/services/organization-service';
+import { getOrganizationDetails } from '@/services/organization-service';
 import {
     Select,
     SelectContent,
@@ -85,7 +85,7 @@ import { Textarea } from '@/components/ui/textarea';
 import {
     getLogisticsReceivedInvitations,
     respondToLogisticsInvitation,
-} from '@/lib/services/partnership-invitations-service';
+} from '@/services/partnership-invitations-service';
 import {
     PartnershipInvitationList,
     invitationIdOf,

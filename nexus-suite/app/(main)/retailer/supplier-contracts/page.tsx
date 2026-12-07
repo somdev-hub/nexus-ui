@@ -5,7 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
     getSupplierContracts,
     approveSupplierContract,
-} from '@/lib/services/supplier-contracts-service';
+} from '@/services/supplier-contracts-service';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import type { SupplierContract } from '@/types/supplier-contracts';

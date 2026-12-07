@@ -58,8 +58,8 @@ import { useThemeConfig } from '@/lib/theme/theme-provider';
 import {
     APPEARANCE_SETTING,
     saveUserPreferences,
-} from '@/lib/services/user-preferences-service';
-import { useAuth } from '@/lib/auth-context';
+} from '@/services/user-preferences-service';
+import { useAuth } from '@/lib/auth/auth-context';
 import { cn } from '@/lib/utils';
 
 const MODE_OPTIONS = [

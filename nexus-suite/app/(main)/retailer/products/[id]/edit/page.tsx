@@ -41,8 +41,8 @@ import {
     updateProduct,
     getProductCategories,
     getProductBrands,
-} from '@/lib/services/products-service';
-import { getMaterials } from '@/lib/services/materials-service';
+} from '@/services/products-service';
+import { getMaterials } from '@/services/materials-service';
 import type { Material } from '@/types/materials';
 import type { Product, ProductUpdateRequest } from '@/types/products';
 

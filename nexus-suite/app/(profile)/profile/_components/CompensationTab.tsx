@@ -8,11 +8,18 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { TabsContent } from '@/components/ui/tabs';
-import type { UserProfile } from '@/lib/services/user-profile-service';
+import type { UserProfile } from '@/services/user-profile-service';
+import { humanizeEnum } from '../../../../lib/profile/profile-utils';
 
-type CompensationTabProps = { profile: UserProfile };
+type CompensationTabProps = {
+    profile: UserProfile;
+    showFinancialFigures: boolean;
+};
 
-export function CompensationTab({ profile }: CompensationTabProps) {
+export function CompensationTab({
+    profile,
+    showFinancialFigures,
+}: CompensationTabProps) {
     return (
         <TabsContent value="compensation" className="mt-6 space-y-6">
             {profile.compensation ? (
@@ -29,7 +36,9 @@ export function CompensationTab({ profile }: CompensationTabProps) {
                                 </CardHeader>
                                 <CardContent className="p-0">
                                     <p className="text-2xl font-bold">
-                                        {profile.compensation.grossPay?.toLocaleString()}
+                                        {showFinancialFigures
+                                            ? profile.compensation.grossPay?.toLocaleString()
+                                            : '***'}
                                     </p>
                                 </CardContent>
                             </Card>
@@ -44,7 +53,9 @@ export function CompensationTab({ profile }: CompensationTabProps) {
                                 </CardHeader>
                                 <CardContent className="p-0">
                                     <p className="text-2xl font-bold text-green-600">
-                                        {profile.compensation.netPay?.toLocaleString()}
+                                        {showFinancialFigures
+                                            ? profile.compensation.netPay?.toLocaleString()
+                                            : '***'}
                                     </p>
                                 </CardContent>
                             </Card>
@@ -59,7 +70,9 @@ export function CompensationTab({ profile }: CompensationTabProps) {
                                 </CardHeader>
                                 <CardContent className="p-0">
                                     <p className="text-2xl font-bold">
-                                        {profile.compensation.basePay?.toLocaleString()}
+                                        {showFinancialFigures
+                                            ? profile.compensation.basePay?.toLocaleString()
+                                            : '***'}
                                     </p>
                                 </CardContent>
                             </Card>
@@ -82,7 +95,9 @@ export function CompensationTab({ profile }: CompensationTabProps) {
                                             HRA
                                         </p>
                                         <p className="text-sm font-medium">
-                                            {profile.compensation.hra?.toLocaleString()}
+                                            {showFinancialFigures
+                                                ? profile.compensation.hra?.toLocaleString()
+                                                : '***'}
                                         </p>
                                     </div>
                                 )}
@@ -92,7 +107,35 @@ export function CompensationTab({ profile }: CompensationTabProps) {
                                             PF
                                         </p>
                                         <p className="text-sm font-medium">
-                                            {profile.compensation.pf?.toLocaleString()}
+                                            {showFinancialFigures
+                                                ? profile.compensation.pf?.toLocaleString()
+                                                : '***'}
+                                        </p>
+                                    </div>
+                                )}
+                                {profile.compensation.gratuity !==
+                                    undefined && (
+                                    <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                                        <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                                            Gratuity
+                                        </p>
+                                        <p className="text-sm font-medium">
+                                            {showFinancialFigures
+                                                ? profile.compensation.gratuity?.toLocaleString()
+                                                : '***'}
+                                        </p>
+                                    </div>
+                                )}
+                                {profile.compensation.insurancePremium !==
+                                    undefined && (
+                                    <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                                        <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                                            Insurance Premium
+                                        </p>
+                                        <p className="text-sm font-medium">
+                                            {showFinancialFigures
+                                                ? profile.compensation.insurancePremium?.toLocaleString()
+                                                : '***'}
                                         </p>
                                     </div>
                                 )}
@@ -103,7 +146,9 @@ export function CompensationTab({ profile }: CompensationTabProps) {
                                             Total Bonuses
                                         </p>
                                         <p className="text-sm font-medium">
-                                            {profile.compensation.totalBonuses?.toLocaleString()}
+                                            {showFinancialFigures
+                                                ? profile.compensation.totalBonuses?.toLocaleString()
+                                                : '***'}
                                         </p>
                                     </div>
                                 )}
@@ -114,17 +159,22 @@ export function CompensationTab({ profile }: CompensationTabProps) {
                                             Total Deductions
                                         </p>
                                         <p className="text-sm font-medium text-red-600">
-                                            {profile.compensation.totalDeductions?.toLocaleString()}
+                                            {showFinancialFigures
+                                                ? profile.compensation.totalDeductions?.toLocaleString()
+                                                : '***'}
                                         </p>
                                     </div>
                                 )}
-                                {profile.annualSalary !== undefined && (
+                                {profile.compensation.annualPackage && (
                                     <div className="p-3 rounded-lg bg-muted/50 border border-border/50 md:col-span-2">
                                         <p className="text-xs text-muted-foreground uppercase tracking-wider">
-                                            Annual Salary
+                                            Annual Package
                                         </p>
                                         <p className="text-sm font-medium">
-                                            {profile.annualSalary?.toLocaleString()}
+                                            {showFinancialFigures
+                                                ? profile.compensation
+                                                      .annualPackage
+                                                : '***'}
                                         </p>
                                     </div>
                                 )}
@@ -152,7 +202,9 @@ export function CompensationTab({ profile }: CompensationTabProps) {
                                                         {bonus.bonusName}
                                                     </span>
                                                     <span className="text-sm font-medium">
-                                                        {bonus.amount?.toLocaleString()}
+                                                        {showFinancialFigures
+                                                            ? bonus.amount?.toLocaleString()
+                                                            : '***'}
                                                     </span>
                                                 </div>
                                             )
@@ -182,8 +234,90 @@ export function CompensationTab({ profile }: CompensationTabProps) {
                                                         {ded.deductionName}
                                                     </span>
                                                     <span className="text-sm font-medium text-red-600">
-                                                        {ded.amount?.toLocaleString()}
+                                                        {showFinancialFigures
+                                                            ? ded.amount?.toLocaleString()
+                                                            : '***'}
                                                     </span>
+                                                </div>
+                                            )
+                                        )}
+                                    </CardContent>
+                                </Card>
+                            )}
+                        {/* Bank Details */}
+                        {profile.compensation.bankRecords &&
+                            profile.compensation.bankRecords.length > 0 && (
+                                <Card className="p-4 gap-2">
+                                    <CardHeader className="p-0">
+                                        <CardTitle>Bank Details</CardTitle>
+                                        <CardDescription>
+                                            Accounts used for salary payouts.
+                                        </CardDescription>
+                                    </CardHeader>
+                                    <CardContent className="p-0 space-y-2">
+                                        {profile.compensation.bankRecords.map(
+                                            (bank, idx) => (
+                                                <div
+                                                    key={idx}
+                                                    className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 rounded-lg bg-muted/50 border border-border/50"
+                                                >
+                                                    <div>
+                                                        <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                                                            Account Holder
+                                                        </p>
+                                                        <p className="text-sm font-medium">
+                                                            {bank.accountHolderName ||
+                                                                '—'}
+                                                        </p>
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                                                            Bank
+                                                        </p>
+                                                        <p className="text-sm font-medium">
+                                                            {bank.bankName ||
+                                                                '—'}
+                                                        </p>
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                                                            Account Number
+                                                        </p>
+                                                        <p className="text-sm font-medium font-mono">
+                                                            {showFinancialFigures
+                                                                ? bank.accountNumber ||
+                                                                  '—'
+                                                                : '***'}
+                                                        </p>
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                                                            Account Type
+                                                        </p>
+                                                        <p className="text-sm font-medium">
+                                                            {humanizeEnum(
+                                                                bank.accountType
+                                                            )}
+                                                        </p>
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                                                            IFSC Code
+                                                        </p>
+                                                        <p className="text-sm font-medium font-mono">
+                                                            {bank.ifscCode ||
+                                                                '—'}
+                                                        </p>
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                                                            Branch
+                                                        </p>
+                                                        <p className="text-sm font-medium">
+                                                            {bank.branchAddress ||
+                                                                '—'}
+                                                        </p>
+                                                    </div>
                                                 </div>
                                             )
                                         )}
@@ -192,7 +326,6 @@ export function CompensationTab({ profile }: CompensationTabProps) {
                             )}
                     </div>
 
-                    {/* Empty state */}
                     {!profile.compensation.grossPay &&
                         !profile.compensation.netPay &&
                         !profile.compensation.basePay && (

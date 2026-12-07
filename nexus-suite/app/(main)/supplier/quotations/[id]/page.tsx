@@ -44,12 +44,12 @@ import {
     getQuotationById,
     transitionQuotation,
     updateQuotation,
-} from '@/lib/services/supplier-commercial-service';
+} from '@/services/supplier-commercial-service';
 import {
     getDigitalAssets,
     getSupplierCatalogs,
-} from '@/lib/services/supplier-catalog-service';
-import type { SupplierBrowseItem } from '@/lib/services/supplier-market-service';
+} from '@/services/supplier-catalog-service';
+import type { SupplierBrowseItem } from '@/services/supplier-market-service';
 import type { SupplierCatalog, SupplierQuotation } from '@/types/supplier';
 
 export default function SupplierQuotationDetailPage() {

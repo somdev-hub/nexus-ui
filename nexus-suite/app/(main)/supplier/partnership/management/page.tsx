@@ -47,11 +47,11 @@ import {
     updateSupplierPartnership,
     updateSupplierPartnershipStatus,
     type OrgPartnership,
-} from '@/lib/services/org-partnerships-service';
+} from '@/services/org-partnerships-service';
 import {
     getSupplierReceivedInvitations,
     respondToSupplierInvitation,
-} from '@/lib/services/partnership-invitations-service';
+} from '@/services/partnership-invitations-service';
 import {
     getSupplierLogisticsPartnerships,
     getSupplierQuotations,
@@ -59,8 +59,8 @@ import {
     terminateLogisticsPartnership,
     type LogisticsPartnershipQuotation,
     type SupplierLogisticsPartnership,
-} from '@/lib/services/supplier-logistics-service';
-import { capacityUnitLabel } from '@/lib/services/logistics-ops-service';
+} from '@/services/supplier-logistics-service';
+import { capacityUnitLabel } from '@/services/logistics-ops-service';
 import {
     Dialog,
     DialogContent,
@@ -71,7 +71,7 @@ import {
 import {
     getOrganizationDirectory,
     type SupplierDirectoryEntry,
-} from '@/lib/services/supplier-market-service';
+} from '@/services/supplier-market-service';
 import type { PartnershipInvitation } from '@/types/partnership-invitations';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';

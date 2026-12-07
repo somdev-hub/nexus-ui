@@ -1,13 +1,13 @@
 'use client';
 
-import { getPartnerships } from '@/lib/services/partnerships-service';
+import { getPartnerships } from '@/services/partnerships-service';
 import {
     getRetailerPendingInvitations,
     getRetailerSentInvitations,
     withdrawRetailerInvitation,
     respondToRetailerInvitation,
     createRetailerInvitation,
-} from '@/lib/services/partnership-invitations-service';
+} from '@/services/partnership-invitations-service';
 import { PartnershipTable } from '@/components/partnership-table';
 import { PartnershipInvitationDialog } from '@/components/partnership-invitation-dialog';
 import {

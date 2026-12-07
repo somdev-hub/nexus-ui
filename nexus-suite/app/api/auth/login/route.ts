@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import axios from 'axios';
-import { getSpringBootClient } from '@/lib/spring-boot-client';
-import { createSession } from '@/lib/better-auth';
-import { COOKIE_NAMES } from '@/lib/better-auth';
+import { getSpringBootClient } from '@/lib/api-client/spring-boot-client';
+import { createSession } from '@/lib/auth/better-auth';
+import { COOKIE_NAMES } from '@/lib/auth/better-auth';
 import { randomUUID } from 'crypto';
 
 const SPRING_BOOT_API =

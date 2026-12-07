@@ -33,7 +33,7 @@ import {
     Loader2,
     LogOut,
     Search,
-    Trash2
+    Trash2,
 } from 'lucide-react';
 
 interface ChatOptionsMenuProps {
@@ -75,7 +75,8 @@ export function ChatOptionsMenu({
         (p) => p.participantId === userId
     )?.isChatCreator;
     const isMuted = isMutedProp === true || conversation?.isMuted === true;
-const isBlocked = isBlockedProp === true || conversation?.isBlocked === true;
+    const isBlocked =
+        isBlockedProp === true || conversation?.isBlocked === true;
 
     const handleMute = async () => {
         if (!userId || !orgId || !convId) {
@@ -95,7 +96,12 @@ const isBlocked = isBlockedProp === true || conversation?.isBlocked === true;
                 toast({ title: 'Conversation muted', variant: 'default' });
             }
         } catch (e) {
-            toast({ title: 'Failed to update mute', description: (e as { message?: string })?.message || 'Unknown error', variant: 'destructive' });
+            toast({
+                title: 'Failed to update mute',
+                description:
+                    (e as { message?: string })?.message || 'Unknown error',
+                variant: 'destructive',
+            });
         }
     };
 
@@ -110,7 +116,12 @@ const isBlocked = isBlockedProp === true || conversation?.isBlocked === true;
                 toast({ title: 'Conversation blocked', variant: 'default' });
             }
         } catch (e) {
-            toast({ title: 'Failed to update block state', description: (e as { message?: string })?.message || 'Unknown error', variant: 'destructive' });
+            toast({
+                title: 'Failed to update block state',
+                description:
+                    (e as { message?: string })?.message || 'Unknown error',
+                variant: 'destructive',
+            });
         }
     };
 
@@ -145,151 +156,169 @@ const isBlocked = isBlockedProp === true || conversation?.isBlocked === true;
 
     return (
         <>
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                {trigger ? (
-                    trigger
-                ) : (
-                    <Button
-                        size="icon"
-                        variant="ghost"
-                        className={cn('h-9 w-9', className)}
-                        aria-label="Conversation options"
-                    >
-                        <IconDotsVertical className="h-5 w-5" />
-                    </Button>
-                )}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56" align="end" onClick={(e) => e.stopPropagation()}>
-                {/* Normal options */}
-                <DropdownMenuItem
-                    onClick={handleMute}
-                    className="flex items-center gap-2"
+            <DropdownMenu>
+                <DropdownMenuTrigger
+                    asChild
+                    onClick={(e) => e.stopPropagation()}
                 >
-                    {isMuted ? (
-                        <Bell className="h-4 w-4" />
+                    {trigger ? (
+                        trigger
                     ) : (
-                        <BellOff className="h-4 w-4" />
+                        <Button
+                            size="icon"
+                            variant="ghost"
+                            className={cn('h-9 w-9', className)}
+                            aria-label="Conversation options"
+                        >
+                            <IconDotsVertical className="h-5 w-5" />
+                        </Button>
                     )}
-                    {isMuted ? 'Unmute Conversation' : 'Mute Conversation'}
-                </DropdownMenuItem>
-
-                {variant === 'header' && (
-                    <DropdownMenuItem
-                        onClick={handleDownload}
-                        disabled={ui.isDownloadingChat}
-                        className="flex items-center gap-2"
-                    >
-                        {ui.isDownloadingChat ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                            <Download className="h-4 w-4" />
-                        )}
-                        Download Chat
-                    </DropdownMenuItem>
-                )}
-
-                {variant === 'header' && (
-                    <DropdownMenuItem
-                        onClick={() => actions.setIsSearchInChatOpen(true)}
-                        className="flex items-center gap-2"
-                    >
-                        <Search className="h-4 w-4" />
-                        Search in Chat
-                    </DropdownMenuItem>
-                )}
-
-                {onScrollToTop && (
-                    <DropdownMenuItem
-                        onClick={onScrollToTop}
-                        className="flex items-center gap-2"
-                    >
-                        <ArrowUpToLine className="h-4 w-4" />
-                        Go to First Message
-                    </DropdownMenuItem>
-                )}
-
-                {/* Separator before destructive options */}
-                <DropdownMenuSeparator />
-
-                {/* Destructive options */}
-                {variant === 'header' && (
-                    <DropdownMenuItem
-                        onClick={handleClearChat}
-                        disabled={ui.isClearingChat}
-                        className="flex items-center gap-2 text-destructive"
-                    >
-                        {ui.isClearingChat ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                            <Trash2 className="h-4 w-4" />
-                        )}
-                        Clear Chat
-                    </DropdownMenuItem>
-                )}
-
-                <DropdownMenuItem
-                    onClick={() => {
-                        if (isBlocked) {
-                            handleBlock();
-                        } else {
-                            setShowBlockDialog(true);
-                        }
-                    }}
-                    className={cn("flex items-center gap-2", isBlocked ? "" : "text-destructive")}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                    className="w-56"
+                    align="end"
+                    onClick={(e) => e.stopPropagation()}
                 >
-                    <Ban className="h-4 w-4" />
-                    {isBlocked ? 'Unblock Conversation' : 'Block Conversation'}
-                </DropdownMenuItem>
-
-                {isAdminOrCreator && (
+                    {/* Normal options */}
                     <DropdownMenuItem
-                        onClick={() => actions.setIsDeleteDialogOpen(true)}
-                        disabled={ui.isDeletingConversation}
-                        className="flex items-center gap-2 text-destructive"
+                        onClick={handleMute}
+                        className="flex items-center gap-2"
                     >
-                        {ui.isDeletingConversation ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                        {isMuted ? (
+                            <Bell className="h-4 w-4" />
                         ) : (
-                            <Trash2 className="h-4 w-4" />
+                            <BellOff className="h-4 w-4" />
                         )}
-                        {conversation?.chatConversationType === 'GROUP'
-                            ? 'Delete Group'
-                            : 'Delete Conversation'}
+                        {isMuted ? 'Unmute Conversation' : 'Mute Conversation'}
                     </DropdownMenuItem>
-                )}
 
-                {isGroup && !isCreator && (
+                    {variant === 'header' && (
+                        <DropdownMenuItem
+                            onClick={handleDownload}
+                            disabled={ui.isDownloadingChat}
+                            className="flex items-center gap-2"
+                        >
+                            {ui.isDownloadingChat ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                                <Download className="h-4 w-4" />
+                            )}
+                            Download Chat
+                        </DropdownMenuItem>
+                    )}
+
+                    {variant === 'header' && (
+                        <DropdownMenuItem
+                            onClick={() => actions.setIsSearchInChatOpen(true)}
+                            className="flex items-center gap-2"
+                        >
+                            <Search className="h-4 w-4" />
+                            Search in Chat
+                        </DropdownMenuItem>
+                    )}
+
+                    {onScrollToTop && (
+                        <DropdownMenuItem
+                            onClick={onScrollToTop}
+                            className="flex items-center gap-2"
+                        >
+                            <ArrowUpToLine className="h-4 w-4" />
+                            Go to First Message
+                        </DropdownMenuItem>
+                    )}
+
+                    {/* Separator before destructive options */}
+                    <DropdownMenuSeparator />
+
+                    {/* Destructive options */}
+                    {variant === 'header' && (
+                        <DropdownMenuItem
+                            onClick={handleClearChat}
+                            disabled={ui.isClearingChat}
+                            className="flex items-center gap-2 text-destructive"
+                        >
+                            {ui.isClearingChat ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                                <Trash2 className="h-4 w-4" />
+                            )}
+                            Clear Chat
+                        </DropdownMenuItem>
+                    )}
+
                     <DropdownMenuItem
-                        onClick={handleExitGroup}
-                        className="flex items-center gap-2 text-destructive"
+                        onClick={() => {
+                            if (isBlocked) {
+                                handleBlock();
+                            } else {
+                                setShowBlockDialog(true);
+                            }
+                        }}
+                        className={cn(
+                            'flex items-center gap-2',
+                            isBlocked ? '' : 'text-destructive'
+                        )}
                     >
-                        <LogOut className="h-4 w-4" />
-                        Exit Group
+                        <Ban className="h-4 w-4" />
+                        {isBlocked
+                            ? 'Unblock Conversation'
+                            : 'Block Conversation'}
                     </DropdownMenuItem>
-                )}
-            </DropdownMenuContent>
-        </DropdownMenu>
 
-        <AlertDialog open={showBlockDialog} onOpenChange={setShowBlockDialog}>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>Block conversation?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        This will block this conversation and hide its messages. You won&apos;t receive notifications from it. You can unblock it at any time from the conversation options.
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction
-                        onClick={handleBlock}
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                    >
-                        Block
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
+                    {isAdminOrCreator && (
+                        <DropdownMenuItem
+                            onClick={() => actions.setIsDeleteDialogOpen(true)}
+                            disabled={ui.isDeletingConversation}
+                            className="flex items-center gap-2 text-destructive"
+                        >
+                            {ui.isDeletingConversation ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                                <Trash2 className="h-4 w-4" />
+                            )}
+                            {conversation?.chatConversationType === 'GROUP'
+                                ? 'Delete Group'
+                                : 'Delete Conversation'}
+                        </DropdownMenuItem>
+                    )}
+
+                    {isGroup && !isCreator && (
+                        <DropdownMenuItem
+                            onClick={handleExitGroup}
+                            className="flex items-center gap-2 text-destructive"
+                        >
+                            <LogOut className="h-4 w-4" />
+                            Exit Group
+                        </DropdownMenuItem>
+                    )}
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            <AlertDialog
+                open={showBlockDialog}
+                onOpenChange={setShowBlockDialog}
+            >
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Block conversation?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This will block this conversation and hide its
+                            messages. You won&apos;t receive notifications from
+                            it. You can unblock it at any time from the
+                            conversation options.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                            onClick={handleBlock}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        >
+                            Block
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </>
     );
 }

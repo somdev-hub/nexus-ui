@@ -15,7 +15,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { deleteProduct, getProductById } from '@/lib/services/products-service';
+import { deleteProduct, getProductById } from '@/services/products-service';
 import type { Product } from '@/types/products';
 import { IconEdit } from '@tabler/icons-react';
 import { ArrowLeft, Loader2 } from 'lucide-react';

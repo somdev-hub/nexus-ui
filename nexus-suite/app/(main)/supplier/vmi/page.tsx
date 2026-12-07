@@ -52,12 +52,12 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
-import { getSupplierPartnerships } from '@/lib/services/org-partnerships-service';
+import { getSupplierPartnerships } from '@/services/org-partnerships-service';
 import {
     getSupplierCatalogs,
     getVariants,
     getPriceTiers,
-} from '@/lib/services/supplier-catalog-service';
+} from '@/services/supplier-catalog-service';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -68,9 +68,9 @@ import {
     deleteVmi,
     getVmiSuggestions,
     triggerVmiReplenish,
-} from '@/lib/services/supplier-inventory-service';
+} from '@/services/supplier-inventory-service';
 import { useToast } from '@/hooks/use-toast';
-import apiClient from '@/lib/api-client';
+import apiClient from '@/lib/api-client/api-client';
 
 const emptyForm = {
     retailerOrgId: '',

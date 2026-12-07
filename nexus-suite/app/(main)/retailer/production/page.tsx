@@ -27,9 +27,9 @@ import {
     createProductionOrder,
     getProductionOrders,
     startProduction,
-} from '@/lib/services/production-service';
-import { getProducts, getProductById } from '@/lib/services/products-service';
-import { getStocks } from '@/lib/services/stock-service';
+} from '@/services/production-service';
+import { getProducts, getProductById } from '@/services/products-service';
+import { getStocks } from '@/services/stock-service';
 import type { ProductionOrder } from '@/types/production';
 import type { Product } from '@/types/products';
 import { DatePicker } from '@/components/ui/date-picker';

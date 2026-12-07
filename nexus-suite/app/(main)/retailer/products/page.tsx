@@ -3,7 +3,7 @@
 import { ProductCards } from '@/components/product-cards';
 import { ProductTable } from '@/components/product-table';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getProducts } from '@/lib/services/products-service';
+import { getProducts } from '@/services/products-service';
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import type { Product } from '@/types/products';

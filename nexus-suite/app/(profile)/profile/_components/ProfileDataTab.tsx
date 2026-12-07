@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
     Card,
     CardContent,
@@ -11,15 +12,22 @@ import {
 import { TabsContent } from '@/components/ui/tabs';
 import {
     Mail,
+    AtSign,
     Phone,
     MapPin,
     Calendar,
     Cake,
     Briefcase,
-    Shield,
+    FileText,
+    ExternalLink,
 } from 'lucide-react';
-import type { UserProfile } from '@/lib/services/user-profile-service';
-import { formatDate, GENDER_OPTIONS } from './profile-utils';
+import type { UserProfile } from '@/services/user-profile-service';
+import {
+    formatDate,
+    GENDER_OPTIONS,
+    humanizeEnum,
+} from '../../../../lib/profile/profile-utils';
+import { TeamSection } from './TeamSection';
 
 type ProfileDataTabProps = {
     profile: UserProfile;
@@ -58,6 +66,12 @@ export function ProfileDataTab({
                                 </span>
                             </div>
                             <div className="flex items-center gap-3 text-sm">
+                                <AtSign className="w-4 h-4 text-muted-foreground shrink-0" />
+                                <span className="text-muted-foreground">
+                                    {profile.personalEmail || '—'}
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-3 text-sm">
                                 <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
                                 <span className="text-muted-foreground">
                                     {displayPhone}
@@ -78,7 +92,10 @@ export function ProfileDataTab({
                             <div className="flex items-center gap-3 text-sm">
                                 <Calendar className="w-4 h-4 text-muted-foreground shrink-0" />
                                 <span className="text-muted-foreground">
-                                    Joined: {formatDate(profile.createdAt)}
+                                    Joined:{' '}
+                                    {formatDate(
+                                        profile.joiningDate || profile.createdAt
+                                    )}
                                 </span>
                             </div>
                         </CardContent>
@@ -101,6 +118,16 @@ export function ProfileDataTab({
                                         {displayRole}
                                     </p>
                                 </div>
+                                {profile.jobTitle && (
+                                    <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                                        <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                                            Job Title
+                                        </p>
+                                        <p className="text-sm font-medium">
+                                            {profile.jobTitle}
+                                        </p>
+                                    </div>
+                                )}
                                 <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
                                     <p className="text-xs text-muted-foreground uppercase tracking-wider">
                                         Organization Type
@@ -130,20 +157,13 @@ export function ProfileDataTab({
                                             : '—'}
                                     </p>
                                 </div>
-                                <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
-                                    <p className="text-xs text-muted-foreground uppercase tracking-wider">
-                                        Date of Birth
-                                    </p>
-                                    <p className="text-sm font-medium">
-                                        {formatDate(profile.dateOfBirth)}
-                                    </p>
-                                </div>
+
                                 <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
                                     <p className="text-xs text-muted-foreground uppercase tracking-wider">
                                         Age
                                     </p>
                                     <p className="text-sm font-medium">
-                                        {profile.age || '—'}
+                                        {profile.age || '—'} Years
                                     </p>
                                 </div>
                                 <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
@@ -162,6 +182,43 @@ export function ProfileDataTab({
                                         {profile.orgId || '—'}
                                     </p>
                                 </div>
+                            </div>
+                            <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                                <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                                    Total experience at{' '}
+                                    {profile.orgName || 'the organization'}
+                                </p>
+                                <p className="text-sm font-medium">
+                                    {(() => {
+                                        const startDate =
+                                            profile.joiningDate ||
+                                            profile.createdAt;
+                                        if (!startDate) return '—';
+                                        const start = new Date(startDate);
+                                        const now = new Date();
+                                        let years =
+                                            now.getFullYear() -
+                                            start.getFullYear();
+                                        let months =
+                                            now.getMonth() - start.getMonth();
+                                        if (months < 0) {
+                                            years--;
+                                            months += 12;
+                                        }
+                                        const parts = [];
+                                        if (years > 0)
+                                            parts.push(
+                                                `${years} year${years > 1 ? 's' : ''}`
+                                            );
+                                        if (months > 0)
+                                            parts.push(
+                                                `${months} month${months > 1 ? 's' : ''}`
+                                            );
+                                        return parts.length > 0
+                                            ? parts.join(' ')
+                                            : 'Less than a month';
+                                    })()}
+                                </p>
                             </div>
                             {profile.notes && (
                                 <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
@@ -204,11 +261,20 @@ export function ProfileDataTab({
                                                 <Briefcase className="h-4 w-4 text-primary" />
                                             </div>
                                             <div className="flex-1">
-                                                <p className="text-sm font-medium">
-                                                    {pos.title}
-                                                </p>
+                                                <div className="flex items-start gap-2">
+                                                    <p className="text-sm font-medium">
+                                                        {pos.title}
+                                                    </p>
+                                                    {!pos.toDate && (
+                                                        <Badge variant="secondary">
+                                                            Current
+                                                        </Badge>
+                                                    )}
+                                                </div>
                                                 <p className="text-xs text-muted-foreground">
-                                                    {pos.department}
+                                                    {humanizeEnum(
+                                                        pos.department
+                                                    )}
                                                 </p>
                                                 <p className="text-xs text-muted-foreground mt-1">
                                                     {pos.fromDate
@@ -237,48 +303,76 @@ export function ProfileDataTab({
                             </Card>
                         )}
 
+                    {/* My Team */}
+                    <TeamSection />
+
                     {/* HR Documents */}
                     {profile.hrDocuments && profile.hrDocuments.length > 0 && (
                         <Card className="p-4 gap-2">
                             <CardHeader className="p-0 flex flex-row items-center justify-between">
                                 <div>
                                     <CardTitle className="flex items-center gap-2">
-                                        <Shield className="w-4 h-4" />
+                                        <FileText className="w-4 h-4" />
                                         HR Documents
                                     </CardTitle>
                                     <CardDescription>
-                                        Your uploaded HR documents.
+                                        Documents uploaded to your HR record.
                                     </CardDescription>
                                 </div>
+                                <span className="text-xs text-muted-foreground">
+                                    {profile.hrDocuments.length}{' '}
+                                    {profile.hrDocuments.length === 1
+                                        ? 'document'
+                                        : 'documents'}
+                                </span>
                             </CardHeader>
                             <CardContent className="p-0 space-y-2">
                                 {profile.hrDocuments.map((doc, idx) => (
                                     <div
-                                        key={idx}
-                                        className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border border-border/50"
+                                        key={`${doc.documentUrl ?? doc.documentName ?? 'document'}-${idx}`}
+                                        className="flex items-center justify-between gap-3 p-3 rounded-lg bg-muted/50 border border-border/50"
                                     >
-                                        <div>
-                                            <p className="text-sm font-medium">
-                                                {doc.documentName}
-                                            </p>
-                                            <p className="text-xs text-muted-foreground">
-                                                {doc.documentType}
-                                            </p>
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <div className="p-2 bg-primary/10 rounded-lg shrink-0">
+                                                <FileText className="h-4 w-4 text-primary" />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-medium truncate">
+                                                    {doc.documentName ||
+                                                        'Untitled document'}
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    {humanizeEnum(
+                                                        doc.documentType
+                                                    )}
+                                                    {doc.uploadedOn
+                                                        ? ` · Uploaded ${formatDate(
+                                                              doc.uploadedOn
+                                                          )}`
+                                                        : ''}
+                                                </p>
+                                            </div>
                                         </div>
-                                        {doc.documentUrl && (
+                                        {doc.documentUrl ? (
                                             <Button
-                                                variant="ghost"
+                                                variant="outline"
                                                 size="sm"
                                                 asChild
+                                                className="shrink-0"
                                             >
                                                 <a
                                                     href={doc.documentUrl}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                 >
+                                                    <ExternalLink className="h-3.5 w-3.5 mr-1.5" />
                                                     View
                                                 </a>
                                             </Button>
+                                        ) : (
+                                            <span className="text-xs text-muted-foreground shrink-0">
+                                                No file
+                                            </span>
                                         )}
                                     </div>
                                 ))}

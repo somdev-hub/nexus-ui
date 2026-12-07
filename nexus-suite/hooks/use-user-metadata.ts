@@ -1,6 +1,6 @@
 'use client';
 
-import { useAuth } from '@/lib/auth-context';
+import { useAuth } from '@/lib/auth/auth-context';
 import { useEffect, useMemo, useState } from 'react';
 
 export interface UserMetadata {

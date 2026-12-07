@@ -35,8 +35,8 @@ import {
 import {
     getSupplierOrders,
     acknowledgeOrder,
-} from '@/lib/services/supplier-orders-service';
-import { getSupplierPod } from '@/lib/services/counterparty-docs-service';
+} from '@/services/supplier-orders-service';
+import { getSupplierPod } from '@/services/counterparty-docs-service';
 import PodSection from '@/components/pod-section';
 import PartialShipmentDialog from '@/components/supplier-handover-dialog';
 import type { PartialShipmentResponse } from '@/types/supplier';

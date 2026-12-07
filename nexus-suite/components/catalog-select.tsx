@@ -8,7 +8,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { getSupplierCatalogs } from '@/lib/services/supplier-catalog-service';
+import { getSupplierCatalogs } from '@/services/supplier-catalog-service';
 import type { SupplierCatalog } from '@/types/supplier';
 
 /**

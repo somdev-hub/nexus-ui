@@ -35,7 +35,7 @@ import {
     getVariants,
     createVariant,
     deleteVariant,
-} from '@/lib/services/supplier-catalog-service';
+} from '@/services/supplier-catalog-service';
 import { useToast } from '@/hooks/use-toast';
 import { useTables } from '@/hooks/use-tables';
 import { IconDotsVertical, IconTrash } from '@tabler/icons-react';

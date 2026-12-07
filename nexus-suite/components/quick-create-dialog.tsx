@@ -32,7 +32,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { useAuth } from '@/lib/auth-context';
+import { useAuth } from '@/lib/auth/auth-context';
 import {
     QUICK_CREATE_MENU_EVENT,
     setQuickCreateIntent,

@@ -31,7 +31,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import Link from 'next/link';
-import { signup, createOrganization } from '@/lib/auth-service';
+import { signup, createOrganization } from '@/lib/auth/auth-service';
 import { Toaster } from '@/components/ui/sonner';
 import { useToast } from '@/hooks/use-toast';
 

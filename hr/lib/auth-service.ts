@@ -2327,12 +2327,8 @@ export async function getEventHitsStatusWise(
 // ============================================================================
 
 export async function createTeam(request: CreateTeamRequest): Promise<Team> {
-  try {
-    const response = await apiClient.post<Team>("/iam/team/create", request);
-    return response.data;
-  } catch (error: unknown) {
-    throw new Error(`Create team failed: ${(error as Error).message}`);
-  }
+  const response = await apiClient.post<Team>("/iam/team/create", request);
+  return response.data;
 }
 
 export async function getTeam(teamId: number): Promise<Team> {
@@ -2391,12 +2387,8 @@ export async function updateTeam(
   teamId: number,
   request: UpdateTeamRequest,
 ): Promise<Team> {
-  try {
-    const response = await apiClient.put<Team>(`/iam/team/${teamId}`, request);
-    return response.data;
-  } catch (error: unknown) {
-    throw new Error(`Update team failed: ${(error as Error).message}`);
-  }
+  const response = await apiClient.put<Team>(`/iam/team/${teamId}`, request);
+  return response.data;
 }
 
 export async function deleteTeam(teamId: number): Promise<void> {
@@ -2430,6 +2422,25 @@ export async function getTeamMembers(teamId: number): Promise<TeamMember[]> {
     return response.data;
   } catch (error: unknown) {
     throw new Error(`Get team members failed: ${(error as Error).message}`);
+  }
+}
+
+/**
+ * Members who left the team. Memberships are soft-deleted, so removed members
+ * stay visible here with the date they left.
+ */
+export async function getPreviousTeamMembers(
+  teamId: number,
+): Promise<TeamMember[]> {
+  try {
+    const response = await apiClient.get<TeamMember[]>(
+      `/iam/team/${teamId}/previous-members`,
+    );
+    return response.data;
+  } catch (error: unknown) {
+    throw new Error(
+      `Get previous team members failed: ${(error as Error).message}`,
+    );
   }
 }
 

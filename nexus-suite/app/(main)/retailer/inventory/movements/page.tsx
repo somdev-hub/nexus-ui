@@ -1,7 +1,7 @@
 'use client';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getStockMovements } from '@/lib/services/stock-service';
+import { getStockMovements } from '@/services/stock-service';
 import type { StockMovement } from '@/types/stock';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';

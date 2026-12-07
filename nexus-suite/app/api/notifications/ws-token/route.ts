@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSession } from '@/lib/better-auth';
-import { COOKIE_NAMES } from '@/lib/better-auth';
+import { getSession } from '@/lib/auth/better-auth';
+import { COOKIE_NAMES } from '@/lib/auth/better-auth';
 
 /**
  * WebSocket Token Endpoint for notifications.

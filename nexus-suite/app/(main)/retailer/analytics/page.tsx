@@ -8,7 +8,7 @@ import {
     getRetailerDashboard,
     getSpendAnalytics,
     getSupplyChainVisibility,
-} from '@/lib/services/retailer-analytics-service';
+} from '@/services/retailer-analytics-service';
 import type { DashboardData, SpendAnalytics } from '@/types/retailer-analytics';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';

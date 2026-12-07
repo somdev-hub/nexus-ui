@@ -24,7 +24,7 @@ import {
     acceptRetailerQuotation,
     getRetailerQuotations,
     rejectRetailerQuotation,
-} from '@/lib/services/counterparty-docs-service';
+} from '@/services/counterparty-docs-service';
 import type { SupplierQuotation } from '@/types/supplier';
 import { toast } from 'sonner';
 import {

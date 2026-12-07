@@ -41,7 +41,7 @@ import {
     getPartnershipById,
     updatePartnership,
     updatePartnershipStatus,
-} from '@/lib/services/partnerships-service';
+} from '@/services/partnerships-service';
 import type { Partnership } from '@/types/partnerships';
 
 const getPartnershipDetailHref = (partnership: Partnership) =>

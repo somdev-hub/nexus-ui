@@ -69,7 +69,7 @@ export function NexusBuddyChat({
         const check = async () => {
             try {
                 const { checkNexusBuddyHealth } =
-                    await import('@/lib/nexus-buddy-service');
+                    await import('@/services/nexus-buddy-service');
                 const online = await checkNexusBuddyHealth();
                 if (!cancelled) setIsOnline(online);
             } catch {
@@ -490,7 +490,7 @@ export function NexusBuddyFloatingChat({
         const check = async () => {
             try {
                 const { checkNexusBuddyHealth } =
-                    await import('@/lib/nexus-buddy-service');
+                    await import('@/services/nexus-buddy-service');
                 const online = await checkNexusBuddyHealth();
                 if (!cancelled) setIsOnline(online);
             } catch {
@@ -530,7 +530,7 @@ export function NexusBuddyFloatingChat({
         if (!userId) return;
         try {
             const { getConversations } =
-                await import('@/lib/nexus-buddy-service');
+                await import('@/services/nexus-buddy-service');
             const serverConvs = await getConversations(userId);
             setConversations(
                 serverConvs.map(
@@ -595,7 +595,7 @@ export function NexusBuddyFloatingChat({
         if (!userId) return;
         try {
             const { deleteServerConversation } =
-                await import('@/lib/nexus-buddy-service');
+                await import('@/services/nexus-buddy-service');
             await deleteServerConversation(Number(convId), userId);
             setConversations((prev) => prev.filter((c) => c.id !== convId));
             window.dispatchEvent(
@@ -823,7 +823,7 @@ export function NexusBuddyChatBubble({
         const check = async () => {
             try {
                 const { checkNexusBuddyHealth } =
-                    await import('@/lib/nexus-buddy-service');
+                    await import('@/services/nexus-buddy-service');
                 const online = await checkNexusBuddyHealth();
                 if (!cancelled) setIsOnline(online);
             } catch {

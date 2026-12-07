@@ -5,7 +5,7 @@ import '@/app/suite-calendar.css';
 import {
     RETAILER_CALENDAR_KINDS,
     getRetailerCalendarActivities,
-} from '@/lib/services/calendar-service';
+} from '@/services/calendar-service';
 
 export default function RetailerCalendarRoutePage() {
     return (

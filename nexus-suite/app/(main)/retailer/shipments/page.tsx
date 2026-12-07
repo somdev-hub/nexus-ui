@@ -32,8 +32,8 @@ import { DEFAULT_TABLE_PAGE_SIZE, useTables } from '@/hooks/use-tables';
 import {
     createGoodsReceipt,
     getGoodsReceiptSource,
-} from '@/lib/services/procurement-extended-service';
-import { getShipments, type Shipment } from '@/lib/services/shipment-service';
+} from '@/services/procurement-extended-service';
+import { getShipments, type Shipment } from '@/services/shipment-service';
 import { IconDotsVertical, IconEye, IconTruck } from '@tabler/icons-react';
 import type { ColumnDef } from '@tanstack/react-table';
 import Link from 'next/link';

@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
     getDashboardPathForOrgType,
     getOrganizationById,
-} from '@/lib/services/organization-service';
+} from '@/services/organization-service';
 
 export default function Home() {
     const router = useRouter();

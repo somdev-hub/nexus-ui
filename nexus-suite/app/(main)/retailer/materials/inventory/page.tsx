@@ -1,6 +1,6 @@
 'use client';
 
-import { getMaterials } from '@/lib/services/materials-service';
+import { getMaterials } from '@/services/materials-service';
 import { MaterialTable } from '@/components/material-table';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';

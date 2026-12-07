@@ -4,7 +4,7 @@ import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { getShipmentPosition } from '@/lib/services/logistics-ops-service';
+import { getShipmentPosition } from '@/services/logistics-ops-service';
 import type { ShipmentPosition } from '@/types/logistics-ops';
 import { useToast } from '@/hooks/use-toast';
 

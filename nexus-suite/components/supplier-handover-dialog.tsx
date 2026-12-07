@@ -29,19 +29,19 @@ import {
     formatOrgAddress,
     orgAddressOptionLabel,
     type OrgAddress,
-} from '@/lib/services/org-profile-service';
-import { createPartialShipment } from '@/lib/services/supplier-orders-service';
+} from '@/services/org-profile-service';
+import { createPartialShipment } from '@/services/supplier-orders-service';
 import {
     loadHandoverOptions,
     loadShipmentHandoverOptions,
     type HandoverOption,
     type HandoverOptionsData,
-} from '@/lib/services/supplier-handover-service';
+} from '@/services/supplier-handover-service';
 import {
     handoverShipment,
     type HandoverResponse,
     type SupplierShipment,
-} from '@/lib/services/supplier-logistics-service';
+} from '@/services/supplier-logistics-service';
 import type { PartialShipmentResponse, SupplierOrder } from '@/types/supplier';
 
 // ─────────────────────────────────────────────────────────────

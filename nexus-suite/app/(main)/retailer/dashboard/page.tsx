@@ -8,17 +8,17 @@ import { useTables } from '@/hooks/use-tables';
 import { MaterialDistributionPie } from '@/components/material-distribution-pie';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getPartnerships } from '@/lib/services/partnerships-service';
-import { getPurchaseOrders } from '@/lib/services/purchase-orders-service';
+import { getPartnerships } from '@/services/partnerships-service';
+import { getPurchaseOrders } from '@/services/purchase-orders-service';
 import {
     getGoodsReceipts,
     getInvoices,
-} from '@/lib/services/procurement-extended-service';
-import { getRetailerCoreShipments } from '@/lib/services/shipment-service';
+} from '@/services/procurement-extended-service';
+import { getRetailerCoreShipments } from '@/services/shipment-service';
 import {
     getRetailerConsignments,
     getRetailerVmis,
-} from '@/lib/services/stock-service';
+} from '@/services/stock-service';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 

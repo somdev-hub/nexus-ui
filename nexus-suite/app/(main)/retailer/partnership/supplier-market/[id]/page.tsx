@@ -23,8 +23,8 @@ import {
     getSupplierDirectory,
     type SupplierBrowseItem,
     type SupplierDirectoryEntry,
-} from '@/lib/services/supplier-market-service';
-import { getRetailerSentInvitations } from '@/lib/services/partnership-invitations-service';
+} from '@/services/supplier-market-service';
+import { getRetailerSentInvitations } from '@/services/partnership-invitations-service';
 
 function formatDate(value?: string): string {
     if (!value) return '—';
