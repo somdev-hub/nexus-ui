@@ -1,17 +1,33 @@
 import type { SupplierOrder } from '@/types/supplier';
-import {
-    formatOrgAddress,
-    getOrgAddresses,
-    type OrgAddress,
-} from '@/services/org-profile-service';
+import { formatOrgAddress, getOrgAddresses } from '@/services/org-profile-service';
+import type { OrgAddress } from '@/types/org-profile';
 import {
     getAvailableLogisticsCapacities,
     getMyPrivateRoutes,
     getSupplierLogisticsPartnerships,
-    type LogisticsCapacityRow,
-    type PrivateRouteRow,
-    type SupplierLogisticsPartnership,
 } from '@/services/supplier-logistics-service';
+import type {
+    LogisticsCapacityRow,
+    PrivateRouteRow,
+    SupplierLogisticsPartnership,
+} from '@/types/supplier-logistics';
+import type {
+    BuildOptionsInput,
+    DesiredRoute,
+    HandoverOption,
+    HandoverOptionsData,
+    LoadOptionsInput,
+    ShipmentHandoverSource,
+} from '@/types/supplier-handover';
+
+export type {
+    BuildOptionsInput,
+    DesiredRoute,
+    HandoverOption,
+    HandoverOptionsData,
+    LoadOptionsInput,
+    ShipmentHandoverSource,
+} from '@/types/supplier-handover';
 
 // ─────────────────────────────────────────────────────────────
 // Supplier handover options for the Partial-Ship dialog.
@@ -24,31 +40,6 @@ import {
 //   on city coverage (route cities for short-term, the supplier's
 //   wanted-route list for long-term).
 // ─────────────────────────────────────────────────────────────
-
-export interface HandoverOption {
-    partnershipId: number;
-    logisticsOrgId?: number;
-    logisticsName: string;
-    termType: 'SHORT_TERM' | 'LONG_TERM';
-    routeLabel: string;
-    coveredCities: string[];
-    matches: boolean;
-    reason?: string;
-}
-
-export interface HandoverOptionsData {
-    supplierAddresses: OrgAddress[];
-    /** Auto-considered pickup when the rule resolves to one address. */
-    autoSupplierAddress?: OrgAddress;
-    /** True when the supplier must pick from a dropdown. */
-    needsSupplierChoice: boolean;
-    supplierCity?: string;
-    retailerAddress?: OrgAddress;
-    retailerAddressText: string;
-    retailerCity?: string;
-    shortTerm: HandoverOption[];
-    longTerm: HandoverOption[];
-}
 
 function normCity(v?: string | null): string {
     return (v ?? '').trim().toLowerCase();
@@ -72,12 +63,6 @@ function cityCovered(covered: string[], city: string): boolean {
         const have = normCity(c);
         return have === want || have.includes(want) || want.includes(have);
     });
-}
-
-export interface DesiredRoute {
-    from?: string;
-    to?: string;
-    capacity?: number;
 }
 
 export function parseDesiredRoutes(json?: string | null): DesiredRoute[] {
@@ -198,24 +183,6 @@ export async function loadShipmentHandoverOptions(
     });
 }
 
-export interface ShipmentHandoverSource {
-    shipmentId?: number;
-    shipmentNumber?: string;
-    deliveryAddress?: string;
-    pickupAddress?: string;
-    retailerOrgId?: number;
-    currency?: string;
-}
-
-interface LoadOptionsInput {
-    buyerOrgId?: number | null;
-    shippingAddress?: string;
-    deliveryFallbackText?: string;
-    ownOrgId?: number | string | null;
-    /** Orders must have a retailer address book; shipments may fall back. */
-    requireRetailerAddresses?: boolean;
-}
-
 async function loadOptions({
     buyerOrgId,
     shippingAddress,
@@ -287,15 +254,6 @@ async function loadOptions({
             retailerCity,
         }),
     };
-}
-
-interface BuildOptionsInput {
-    partnerships: SupplierLogisticsPartnership[];
-    capacities: LogisticsCapacityRow[];
-    privateRoutes: PrivateRouteRow[];
-    ownOrgId?: number | string | null;
-    supplierCity?: string;
-    retailerCity?: string;
 }
 
 function buildPartnershipOptions({

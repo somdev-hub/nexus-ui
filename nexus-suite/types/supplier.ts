@@ -80,6 +80,17 @@ export interface ProductionCapacity {
     notes?: string;
 }
 
+export interface CapacityAvailabilityCheck {
+    catalogId: number;
+    variantId?: number | null;
+    catalogName?: string;
+    periodStart?: string | null;
+    periodEnd?: string | null;
+    requested: number;
+    available: number;
+    sufficient: boolean;
+}
+
 export interface SupplierOrder {
     purchaseOrderId: number;
     poNumber: string;

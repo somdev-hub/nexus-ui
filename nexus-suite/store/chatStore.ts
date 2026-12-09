@@ -1,5 +1,7 @@
 import { chatService } from '@/services';
 import type {
+    BotDraftDto,
+    BotStatusEvent,
     ChatConversation,
     ChatMessage,
     CreateConversationPayload,
@@ -9,6 +11,35 @@ import type {
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { useShallow } from 'zustand/react/shallow';
+
+// ============ BOT DRAFT POLLING ============
+// NexusBuddy answers asynchronously, and its private STOMP queues are
+// best-effort: a frame sent while the socket was reconnecting, or before the
+// user queue finished subscribing, is simply lost. Polling the drafts endpoint
+// is the safety net — it cannot miss an answer, it only delays it by a poll
+// interval. It also stops as soon as a push (or the poll) delivers the draft.
+const BOT_POLL_INTERVAL_MS = 3000;
+const BOT_POLL_TIMEOUT_MS = 180000;
+const botPollTimers = new Map<number, ReturnType<typeof setInterval>>();
+
+/** Mirrors the backend's mention detection: `@NexusBuddy` / `@Nexus Buddy`. */
+const BOT_MENTION_PATTERN = /@nexus\s?buddy\b/i;
+
+function isBotMention(
+    text: string,
+    mentionedParticipantIds?: number[]
+): boolean {
+    return (
+        mentionedParticipantIds?.includes(-1) === true ||
+        BOT_MENTION_PATTERN.test(text)
+    );
+}
+
+function stopBotPolling(conversationId: number): void {
+    const timer = botPollTimers.get(conversationId);
+    if (timer) clearInterval(timer);
+    botPollTimers.delete(conversationId);
+}
 
 interface ChatState {
     // Conversations
@@ -49,6 +80,37 @@ interface ChatState {
     setNewMessage: (text: string) => void;
     isSending: boolean;
     setIsSending: (sending: boolean) => void;
+
+    // Bot drafts (private to the asker)
+    botDrafts: BotDraftDto[];
+    setBotDrafts: (drafts: BotDraftDto[]) => void;
+    addBotDraft: (draft: BotDraftDto) => void;
+    updateBotDraft: (draftId: number, updates: Partial<BotDraftDto>) => void;
+    removeBotDraft: (draftId: number) => void;
+    setBotDraftLoading: (loading: boolean) => void;
+    botDraftLoading: boolean;
+    reviseBotDraft: (
+        draftId: number,
+        instruction: string,
+        participantId: number,
+        orgId: number
+    ) => Promise<void>;
+    approveBotDraft: (
+        draftId: number,
+        finalText: string | undefined,
+        participantId: number,
+        orgId: number
+    ) => Promise<void>;
+    discardBotDraft: (
+        draftId: number,
+        participantId: number,
+        orgId: number
+    ) => Promise<void>;
+    fetchBotDrafts: (conversationId: number, participantId: number, orgId: number) => Promise<void>;
+
+    /** Latest private status from NexusBuddy for the conversation on screen. */
+    botStatus: BotStatusEvent | null;
+    setBotStatus: (status: BotStatusEvent | null) => void;
 
     // UI State
     isManageGroupOpen: boolean;
@@ -331,6 +393,9 @@ const initialState = {
     replyMap: new Map<number, number>(),
     newMessage: '',
     isSending: false,
+    botDrafts: [],
+    botDraftLoading: false,
+    botStatus: null,
     isManageGroupOpen: false,
     isSearchInChatOpen: false,
     isConversationDetailsOpen: false,
@@ -409,7 +474,7 @@ export const useChatStore = create<ChatState>()(
             setLoadingConvs: (loading) => set({ isLoadingConvs: loading }),
 
             // Active conversation
-            setSelectedConvId: (id) => set({ selectedConvId: id }),
+            setSelectedConvId: (id) => set({ selectedConvId: id, botStatus: null }),
             setSelectedConvDetails: (details) =>
                 set({ selectedConvDetails: details }),
 
@@ -450,6 +515,201 @@ export const useChatStore = create<ChatState>()(
             // Input
             setNewMessage: (text) => set({ newMessage: text }),
             setIsSending: (sending) => set({ isSending: sending }),
+
+            // Bot drafts
+            setBotDrafts: (drafts) => set({ botDrafts: drafts }),
+            addBotDraft: (draft) =>
+                set((state) => ({
+                    botDrafts: state.botDrafts.some((d) => d.draftId === draft.draftId)
+                        ? state.botDrafts.map((d) =>
+                              d.draftId === draft.draftId ? draft : d
+                          )
+                        : [...state.botDrafts, draft],
+                })),
+            updateBotDraft: (draftId, updates) =>
+                set((state) => ({
+                    botDrafts: state.botDrafts.map((d) =>
+                        d.draftId === draftId ? { ...d, ...updates } : d
+                    ),
+                })),
+            removeBotDraft: (draftId) =>
+                set((state) => ({
+                    botDrafts: state.botDrafts.filter((d) => d.draftId !== draftId),
+                })),
+            setBotDraftLoading: (loading) => set({ botDraftLoading: loading }),
+            setBotStatus: (status) => set({ botStatus: status }),
+
+            fetchBotDrafts: async (conversationId, participantId, orgId) => {
+                set({ botDraftLoading: true });
+                try {
+                    const drafts = await chatService.getBotDrafts(
+                        conversationId,
+                        participantId,
+                        orgId
+                    );
+                    set((state) => ({
+                        // Replace only this conversation's drafts so a fetch
+                        // cannot drop another conversation's card.
+                        botDrafts: [
+                            ...state.botDrafts.filter(
+                                (d) => d.conversationId !== conversationId
+                            ),
+                            ...drafts,
+                        ],
+                    }));
+                    if (drafts.length > 0) {
+                        stopBotPolling(conversationId);
+                        set((state) => ({
+                            botStatus:
+                                state.botStatus?.conversationId ===
+                                conversationId
+                                    ? null
+                                    : state.botStatus,
+                        }));
+                    }
+                } catch (e) {
+                    // Keep whatever is already on screen: a transient failure
+                    // must not make an existing draft disappear.
+                    console.error('Failed to fetch bot drafts:', e);
+                } finally {
+                    set({ botDraftLoading: false });
+                }
+            },
+
+            reviseBotDraft: async (draftId, instruction, participantId, orgId) => {
+                // "Revise" asks the assistant for a new answer, so it takes as
+                // long as the first one. Show that immediately; the response
+                // replaces the draft in place.
+                const reviseConvId = get().botDrafts.find(
+                    (d) => d.draftId === draftId
+                )?.conversationId;
+                set((state) => ({
+                    botDraftLoading: true,
+                    botStatus:
+                        reviseConvId != null
+                            ? {
+                                  conversationId: reviseConvId,
+                                  status: 'THINKING',
+                                  message: 'NexusBuddy is rewriting that answer…',
+                              }
+                            : state.botStatus,
+                }));
+                try {
+                    const updated = await chatService.reviseBotDraft(
+                        draftId,
+                        instruction,
+                        participantId,
+                        orgId
+                    );
+                    set((state) => {
+                        const exists = state.botDrafts.some(
+                            (d) => d.draftId === draftId
+                        );
+                        return {
+                            botDrafts: exists
+                                ? state.botDrafts.map((d) =>
+                                      d.draftId === draftId ? updated : d
+                                  )
+                                : [...state.botDrafts, updated],
+                            botStatus:
+                                reviseConvId != null &&
+                                state.botStatus?.conversationId === reviseConvId
+                                    ? null
+                                    : state.botStatus,
+                        };
+                    });
+                } catch (e) {
+                    set((state) => ({
+                        botStatus:
+                            reviseConvId != null &&
+                            state.botStatus?.conversationId === reviseConvId
+                                ? {
+                                      conversationId: reviseConvId,
+                                      status: 'FAILED',
+                                      message:
+                                          'NexusBuddy could not revise that answer. Please try again.',
+                                  }
+                                : state.botStatus,
+                    }));
+                    throw e;
+                } finally {
+                    set({ botDraftLoading: false });
+                }
+            },
+
+            approveBotDraft: async (
+                draftId,
+                finalText,
+                participantId,
+                orgId
+            ) => {
+                const published = await chatService.approveBotDraft(
+                    draftId,
+                    finalText,
+                    participantId,
+                    orgId
+                );
+                const reviewedConversationId = get().botDrafts.find(
+                    (d) => d.draftId === draftId
+                )?.conversationId;
+                if (reviewedConversationId != null) {
+                    stopBotPolling(reviewedConversationId);
+                }
+                set((state) => {
+                    const convId =
+                        published?.chatConversationId ?? state.selectedConvId;
+                    const alreadyThere =
+                        published?.chatMessageId != null &&
+                        state.messages.some(
+                            (m) => m.chatMessageId === published.chatMessageId
+                        );
+                    return {
+                        // The draft is now a real message.
+                        botDrafts: state.botDrafts.filter(
+                            (d) => d.draftId !== draftId
+                        ),
+                        // The approver is excluded from the broadcast, so
+                        // append the published reply locally.
+                        messages:
+                            published &&
+                            convId === state.selectedConvId &&
+                            !alreadyThere
+                                ? [...state.messages, published]
+                                : state.messages,
+                        conversations: published
+                            ? state.conversations.map((c) =>
+                                  c.chatConversationId === convId
+                                      ? {
+                                            ...c,
+                                            lastMessage:
+                                                published.chatMessageText ||
+                                                'NexusBuddy replied',
+                                            lastMessageAt:
+                                                published.sentAt || c.lastMessageAt,
+                                            lastMessageSenderId:
+                                                published
+                                                    .chatConversationParticipant
+                                                    ?.participantId ?? -1,
+                                        }
+                                      : c
+                              )
+                            : state.conversations,
+                    };
+                });
+            },
+
+            discardBotDraft: async (draftId, participantId, orgId) => {
+                const discardedConversationId = get().botDrafts.find(
+                    (d) => d.draftId === draftId
+                )?.conversationId;
+                if (discardedConversationId != null) {
+                    stopBotPolling(discardedConversationId);
+                }
+                await chatService.discardBotDraft(draftId, participantId, orgId);
+                set((state) => ({
+                    botDrafts: state.botDrafts.filter((d) => d.draftId !== draftId),
+                }));
+            },
 
             // UI State
             setIsManageGroupOpen: (open) => set({ isManageGroupOpen: open }),
@@ -804,7 +1064,23 @@ export const useChatStore = create<ChatState>()(
                 urlPreview?: UrlPreview,
                 mentionedParticipantIds?: number[]
             ) => {
-                set({ isSending: true });
+                const botMention = isBotMention(text, mentionedParticipantIds);
+                // A new send starts a fresh assistant attempt. When the bot was
+                // mentioned the "thinking" state is shown immediately, without
+                // waiting for a private push that may never arrive; the poll
+                // below is what eventually surfaces the answer.
+                set({
+                    isSending: true,
+                    botStatus: botMention
+                        ? {
+                              conversationId: convId,
+                              status: 'THINKING',
+                              message: 'NexusBuddy is looking that up…',
+                          }
+                        : get().botStatus?.conversationId === convId
+                          ? null
+                          : get().botStatus,
+                });
                 try {
                     const msg = await chatService.sendMessage(
                         {
@@ -869,8 +1145,84 @@ export const useChatStore = create<ChatState>()(
                         }
                         return { conversations: updated };
                     });
+
+                    if (botMention) {
+                        // Start from scratch for this question so only a draft
+                        // created after it counts as the answer.
+                        stopBotPolling(convId);
+                        const knownDraftIds = new Set(
+                            get().botDrafts.map((d) => d.draftId)
+                        );
+                        const startedAt = Date.now();
+
+                        const poll = async () => {
+                            // A push may have answered the question already.
+                            if (!botPollTimers.has(convId)) return;
+                            if (Date.now() - startedAt > BOT_POLL_TIMEOUT_MS) {
+                                stopBotPolling(convId);
+                                if (
+                                    get().botStatus?.conversationId === convId
+                                ) {
+                                    set({
+                                        botStatus: {
+                                            conversationId: convId,
+                                            status: 'FAILED',
+                                            message:
+                                                'NexusBuddy is taking longer than expected. Please try again.',
+                                        },
+                                    });
+                                }
+                                return;
+                            }
+                            try {
+                                const drafts = await chatService.getBotDrafts(
+                                    convId,
+                                    userId,
+                                    orgId
+                                );
+                                const hasNewDraft = drafts.some(
+                                    (d) => !knownDraftIds.has(d.draftId)
+                                );
+                                set((state) => ({
+                                    botDrafts: [
+                                        ...state.botDrafts.filter(
+                                            (d) => d.conversationId !== convId
+                                        ),
+                                        ...drafts,
+                                    ],
+                                    botStatus:
+                                        hasNewDraft &&
+                                        state.botStatus?.conversationId === convId
+                                            ? null
+                                            : state.botStatus,
+                                }));
+                                if (hasNewDraft) stopBotPolling(convId);
+                            } catch (e) {
+                                // Transient failure: keep polling until the
+                                // deadline, the next attempt usually succeeds.
+                                console.warn(
+                                    '[CHAT BOT] Draft poll failed:',
+                                    e
+                                );
+                            }
+                        };
+
+                        botPollTimers.set(
+                            convId,
+                            setInterval(poll, BOT_POLL_INTERVAL_MS)
+                        );
+                    }
                 } catch (e) {
                     console.error('Failed to send message:', e);
+                    if (botMention) {
+                        stopBotPolling(convId);
+                        set((state) => ({
+                            botStatus:
+                                state.botStatus?.conversationId === convId
+                                    ? null
+                                    : state.botStatus,
+                        }));
+                    }
                 } finally {
                     set({ isSending: false });
                 }
@@ -1126,12 +1478,55 @@ export const useChatStore = create<ChatState>()(
                     }
                 );
 
+                // Private bot queues: only the asker receives their own
+                // drafts and status updates.
+                const unsubBotDrafts =
+                    chatService.subscribeToBotDrafts((draft) => {
+                        // The answer arrived over the private queue, so the
+                        // polling safety net is no longer needed.
+                        stopBotPolling(draft.conversationId);
+                        set((state) => ({
+                            botDrafts: state.botDrafts.some(
+                                (d) => d.draftId === draft.draftId
+                            )
+                                ? state.botDrafts.map((d) =>
+                                      d.draftId === draft.draftId
+                                          ? draft
+                                          : d
+                                  )
+                                : [...state.botDrafts, draft],
+                            // A draft supersedes the "looking that up" banner.
+                            botStatus:
+                                state.botStatus?.conversationId ===
+                                draft.conversationId
+                                    ? null
+                                    : state.botStatus,
+                        }));
+                    });
+
+                const unsubBotStatus =
+                    chatService.subscribeToBotStatus((status) => {
+                        // A terminal state means the answer is already stored
+                        // (or will never come), so stop polling.
+                        if (status.status !== 'THINKING') {
+                            stopBotPolling(status.conversationId);
+                        }
+                        set({
+                            botStatus:
+                                status.status === 'DRAFT_READY'
+                                    ? null
+                                    : status,
+                        });
+                    });
+
                 return () => {
                     unsubMsg();
                     unsubTyping();
                     unsubStatus();
                     unsubDeleted();
                     unsubPin();
+                    unsubBotDrafts();
+                    unsubBotStatus();
                 };
             },
 
@@ -1538,7 +1933,11 @@ export const useChatStore = create<ChatState>()(
             },
 
             // Reset
-            resetChatState: () => set(initialState as Partial<ChatState>),
+            resetChatState: () => {
+                botPollTimers.forEach((timer) => clearInterval(timer));
+                botPollTimers.clear();
+                set(initialState as Partial<ChatState>);
+            },
         }),
         {
             name: 'chat-store',
@@ -1678,5 +2077,16 @@ export const useChatActions = () =>
             loadOrgUsers: s.loadOrgUsers,
             loadPartnerOrgs: s.loadPartnerOrgs,
             setContactTab: s.setContactTab,
+            // Bot drafts
+            setBotDrafts: s.setBotDrafts,
+            addBotDraft: s.addBotDraft,
+            updateBotDraft: s.updateBotDraft,
+            removeBotDraft: s.removeBotDraft,
+            setBotDraftLoading: s.setBotDraftLoading,
+            setBotStatus: s.setBotStatus,
+            fetchBotDrafts: s.fetchBotDrafts,
+            reviseBotDraft: s.reviseBotDraft,
+            approveBotDraft: s.approveBotDraft,
+            discardBotDraft: s.discardBotDraft,
         }))
     );

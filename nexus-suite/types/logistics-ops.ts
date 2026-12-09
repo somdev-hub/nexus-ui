@@ -332,6 +332,17 @@ export type CapacityUnit =
     | 'SHIPPING_CONTAINER'
     | 'FREIGHT_CONTAINER';
 
+export type CapacityUnitOption = CapacityUnit;
+
+export interface UnitSpecs {
+    unitLength?: number | null;
+    unitWidth?: number | null;
+    unitHeight?: number | null;
+    dimensionUom?: string | null;
+    unitVolume?: number | null;
+    volumeUom?: string | null;
+}
+
 export interface CapacityForecast {
     forecastId: number;
     originLane?: string;

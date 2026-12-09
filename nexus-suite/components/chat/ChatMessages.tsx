@@ -325,9 +325,15 @@ export const ChatMessages = forwardRef<
                                 index === firstUnreadIndex &&
                                 firstUnreadIndex !== -1;
                             const isMe = participant?.participantId === userId;
+                            const isBot =
+                                participant?.participantId === -1 ||
+                                participant?.chatParticipantType === 'BOT';
                             // Sender avatar; hovering someone else's avatar shows the
                             // same participant card as mentions.
                             const renderAvatar = (extraClassName?: string) => {
+                                const isBot =
+                                    participant?.participantId === -1 ||
+                                    participant?.chatParticipantType === 'BOT';
                                 const avatar = (
                                     <Avatar
                                         className={cn(
@@ -336,13 +342,14 @@ export const ChatMessages = forwardRef<
                                         )}
                                     >
                                         <AvatarImage
-                                            src={participant?.participantAvatar}
+                                            src={
+                                                isBot
+                                                    ? '/nexusbuddy-avatar.svg'
+                                                    : participant?.participantAvatar
+                                            }
                                         />
                                         <AvatarFallback>
-                                            {(
-                                                participant?.participantName ||
-                                                '?'
-                                            ).charAt(0)}
+                                            {(isBot ? 'NB' : (participant?.participantName || '?').charAt(0))}
                                         </AvatarFallback>
                                     </Avatar>
                                 );
@@ -507,6 +514,16 @@ export const ChatMessages = forwardRef<
                                                             }
                                                         </Badge>
                                                     )}
+                                                    {isBot && (
+                                                        <Badge
+                                                            className={cn(
+                                                                'text-[9px] px-1',
+                                                                'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200'
+                                                            )}
+                                                        >
+                                                            BOT
+                                                        </Badge>
+                                                    )}
                                                     {/* Pinned badge removed - shown in pinned bar at top */}
                                                     {/* Message Action Menu - shows on hover of message row */}
                                                     <DropdownMenu
@@ -649,58 +666,49 @@ export const ChatMessages = forwardRef<
                                                     </DropdownMenu>
                                                 </div>
                                                 {/* Reply Indicator */}
-                                                {replyMap.has(
-                                                    msg.chatMessageId
-                                                ) && (
-                                                    <div className="mb-1 flex items-center gap-1 px-2 py-1 bg-black/5 rounded-xl text-xs">
-                                                        <Reply className="h-3 w-3 text-muted-foreground" />
-                                                        <span className="font-medium text-muted-foreground">
-                                                            Replying to
-                                                        </span>
-                                                        <span className="text-muted-foreground truncate max-w-50">
-                                                            {(() => {
-                                                                const repliedToId =
-                                                                    replyMap.get(
-                                                                        msg.chatMessageId
-                                                                    );
-                                                                const repliedMsg =
-                                                                    messages.find(
-                                                                        (m) =>
-                                                                            m.chatMessageId ===
-                                                                            repliedToId
-                                                                    );
-                                                                return (
-                                                                    repliedMsg
-                                                                        ?.chatConversationParticipant
-                                                                        ?.participantName ||
-                                                                    'Unknown'
-                                                                );
-                                                            })()}{' '}
-                                                            {(() => {
-                                                                const repliedToId =
-                                                                    replyMap.get(
-                                                                        msg.chatMessageId
-                                                                    );
-                                                                const repliedMsg =
-                                                                    messages.find(
-                                                                        (m) =>
-                                                                            m.chatMessageId ===
-                                                                            repliedToId
-                                                                    );
-                                                                const text =
-                                                                    repliedMsg?.chatMessageText ||
-                                                                    '';
-                                                                return text.length >
-                                                                    30
-                                                                    ? text.slice(
-                                                                          0,
-                                                                          30
-                                                                      ) + '...'
-                                                                    : text;
-                                                            })()}
-                                                        </span>
-                                                    </div>
-                                                )}
+                                                {(() => {
+                                                    const repliedToId =
+                                                        replyMap.get(
+                                                            msg.chatMessageId
+                                                        ) ??
+                                                        msg.repliedToMessageId;
+                                                    if (!repliedToId) return null;
+                                                    const repliedMsg =
+                                                        messages.find(
+                                                            (m) =>
+                                                                m.chatMessageId ===
+                                                                repliedToId
+                                                        );
+                                                    const repliedName =
+                                                        repliedMsg
+                                                            ?.chatConversationParticipant
+                                                            ?.participantName ||
+                                                        'a previous message';
+                                                    const repliedText =
+                                                        repliedMsg?.chatMessageText ||
+                                                        '';
+                                                    const preview =
+                                                        repliedText.length > 60
+                                                            ? repliedText.slice(
+                                                                  0,
+                                                                  60
+                                                              ) + '...'
+                                                            : repliedText;
+                                                    return (
+                                                        <div className="mb-1 flex items-center gap-1 px-2 py-1 bg-black/5 rounded-xl text-xs">
+                                                            <Reply className="h-3 w-3 flex-shrink-0 text-muted-foreground" />
+                                                            <span className="font-medium text-muted-foreground flex-shrink-0">
+                                                                Replying to{' '}
+                                                                {repliedName}
+                                                            </span>
+                                                            {preview && (
+                                                                <span className="text-muted-foreground truncate max-w-50">
+                                                                    {preview}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })()}
                                                 <div className="relative group">
                                                     <div
                                                         className={cn(

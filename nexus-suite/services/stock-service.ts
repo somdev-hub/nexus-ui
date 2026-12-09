@@ -3,30 +3,25 @@ import type {
     Stock,
     StockFilter,
     AbcAnalysis,
-    StockMovement,
     StockPaginatedResponse,
     StockMovementPaginatedResponse,
 } from '@/types/stock';
 import type { ConsignmentStock, VmiConfig } from '@/types/supplier';
+import type { Warehouse, WarehouseListResponse } from '@/types/warehouses';
+import type { PaginatedResponse } from '@/types/paginated-response';
 
 const BASE = '/iam/core/retailer';
 const STOCK_BASE = `${BASE}/stock`;
 const MOVEMENT_BASE = `${BASE}/stock-movements`;
 const WAREHOUSE_BASE = `${BASE}/warehouses`;
 
-export interface Warehouse {
-    warehouseId: number;
-    code?: string;
-    location?: string;
-    storageCapacity?: number;
-    currentUtilization?: number;
-    [key: string]: unknown;
-}
+export type { Warehouse } from '@/types/warehouses';
 
 export async function getWarehouses(): Promise<Warehouse[]> {
-    const res = await apiClient.get<unknown>(`${WAREHOUSE_BASE}/all`);
-    const data = res.data as
-        Warehouse[] | { content?: Warehouse[] } | undefined;
+    const res = await apiClient.get<Warehouse[] | WarehouseListResponse>(
+        `${WAREHOUSE_BASE}/all`
+    );
+    const data = res.data;
     if (Array.isArray(data)) return data;
     return data?.content ?? [];
 }
@@ -78,7 +73,11 @@ export async function getReorderSuggestions(
     pageNo = 0,
     pageOffset = 20
 ): Promise<{ content: Stock[]; totalPages: number; number: number }> {
-    const res = await apiClient.get<any>(
+    const res = await apiClient.get<{
+        content: Stock[];
+        totalPages: number;
+        number: number;
+    }>(
         `${STOCK_BASE}/reorder-suggestions?page=${pageNo}&size=${pageOffset}`
     );
     return res.data;
@@ -112,29 +111,40 @@ export async function adjustStock(
 }
 
 export async function getRetailerConsignments(): Promise<ConsignmentStock[]> {
-    const res = await apiClient.get<any>('/iam/core/retailer/consignment/all');
+    const res = await apiClient.get<
+        ConsignmentStock[] | PaginatedResponse<ConsignmentStock>
+    >('/iam/core/retailer/consignment/all');
     const data = res.data;
-    return Array.isArray(data) ? data : (data.content ?? []);
+    return Array.isArray(data) ? data : data.content;
 }
 
-export async function consumeConsignment(id: number, quantity: number) {
-    const res = await apiClient.post<any>(
+export async function consumeConsignment(
+    id: number,
+    quantity: number
+): Promise<ConsignmentStock> {
+    const res = await apiClient.post<ConsignmentStock>(
         `/iam/core/retailer/consignment/${id}/consume?quantity=${quantity}`,
         {}
     );
     return res.data;
 }
 
-export async function returnConsignment(id: number, quantity: number) {
-    const res = await apiClient.post<any>(
+export async function returnConsignment(
+    id: number,
+    quantity: number
+): Promise<ConsignmentStock> {
+    const res = await apiClient.post<ConsignmentStock>(
         `/iam/core/retailer/consignment/${id}/return?quantity=${quantity}`,
         {}
     );
     return res.data;
 }
 
-export async function receiveConsignment(id: number, quantity: number) {
-    const res = await apiClient.post<any>(
+export async function receiveConsignment(
+    id: number,
+    quantity: number
+): Promise<ConsignmentStock> {
+    const res = await apiClient.post<ConsignmentStock>(
         `/iam/core/retailer/consignment/${id}/receive?quantity=${quantity}`,
         {}
     );
@@ -142,7 +152,9 @@ export async function receiveConsignment(id: number, quantity: number) {
 }
 
 export async function getRetailerVmis(): Promise<VmiConfig[]> {
-    const res = await apiClient.get<any>('/iam/core/retailer/vmi/all');
+    const res = await apiClient.get<VmiConfig[] | PaginatedResponse<VmiConfig>>(
+        '/iam/core/retailer/vmi/all'
+    );
     const data = res.data;
-    return Array.isArray(data) ? data : (data.content ?? []);
+    return Array.isArray(data) ? data : data.content;
 }

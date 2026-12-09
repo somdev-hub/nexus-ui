@@ -1,15 +1,11 @@
 import apiClient from '@/lib/api-client/api-client';
+import type {
+    Organization,
+    OrganizationDetailsResponse,
+    OrgType,
+} from '@/types/organization';
 
-export type OrgType = 'RETAILER' | 'SUPPLIER' | 'LOGISTICS';
-
-export interface Organization {
-    id: number;
-    orgName: string;
-    orgType: OrgType;
-    trustScore?: number;
-    createdAt?: string;
-    defaultCurrency?: string;
-}
+export type { Organization, OrgType } from '@/types/organization';
 
 export async function getOrganizationById(
     orgId: string | number
@@ -24,13 +20,11 @@ export async function getOrganizationDetails(
     orgId: string | number
 ): Promise<Organization> {
     try {
-        const res = await apiClient.get<Organization>(
+        const res = await apiClient.get<OrganizationDetailsResponse>(
             `/iam/organizations/details/${orgId}`
         );
-        // details endpoint returns wrapped data; try to unwrap
-        const data = res.data as any;
-        if (data && data.organization) return data.organization as Organization;
-        if (data && data.orgType) return data as Organization;
+        const data = res.data as OrganizationDetailsResponse;
+        if (data.organization) return data.organization;
         return data as Organization;
     } catch {
         return getOrganizationById(orgId);

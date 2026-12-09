@@ -1,3 +1,5 @@
+export type FinancePeriod = '7d' | '30d' | '90d' | '12m' | 'all';
+
 export interface AgingBucket {
     bucket: string;
     count: number;

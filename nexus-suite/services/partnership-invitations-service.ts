@@ -13,7 +13,9 @@ import type {
 // Role prefixes: retailer | supplier | logistics
 // ─────────────────────────────────────────────────────────────
 
-export type InvitationRole = 'retailer' | 'supplier' | 'logistics';
+import type { InvitationRole } from '@/types/partnership-invitations';
+
+export type { InvitationRole } from '@/types/partnership-invitations';
 
 function basePath(role: InvitationRole): string {
     return `/iam/core/${role}/partnership-invitations`;

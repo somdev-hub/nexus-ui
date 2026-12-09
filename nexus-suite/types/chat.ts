@@ -27,7 +27,7 @@ export interface ChatConversationParticipant {
     participantRole: string;
     participantAvatar?: string;
     isChatCreator: boolean;
-    chatParticipantType: 'DIRECT' | 'GROUP';
+    chatParticipantType: 'DIRECT' | 'GROUP' | 'BOT';
     joinedAt: string;
     lastSeenAt: string;
     chatParticipantStatus: 'JOINED' | 'LEFT';
@@ -54,6 +54,7 @@ export interface UrlPreview {
 
 export interface ChatMessage {
     chatMessageId: number;
+    chatConversationId?: number;
     chatMessageText?: string;
     chatMessageType: 'TEXT' | 'IMAGE' | 'VIDEO' | 'FILE' | 'SYSTEM';
     chatMessageStatus: 'SENT' | 'DELIVERED' | 'RECEIVED' | 'PARTIALLY_RECEIVED';
@@ -243,4 +244,48 @@ export interface WsConversationEvent {
     chatConversationParticipant?: {
         participantId?: number;
     };
+}
+
+// ============ BOT DRAFT TYPES ============
+
+export type BotDraftStatus = 'PENDING' | 'APPROVED' | 'DISCARDED' | 'FAILED' | 'EXPIRED';
+
+export interface BotDraftDto {
+    draftId: number;
+    conversationId: number;
+    askerParticipantId: number;
+    askerName?: string;
+    /** The mention text this draft answers, when the backend includes it. */
+    question?: string;
+    draftText: string;
+    status: BotDraftStatus;
+    createdAt: string;
+    updatedAt: string;
+    expiresAt?: string;
+    approvedAt?: string;
+    approvedMessageId?: number;
+    clientMessageId?: string;
+}
+
+export interface BotDraftUpdateRequest {
+    draftText: string;
+}
+
+export interface BotDraftDecisionRequest {
+    finalText?: string;
+}
+
+/** Lifecycle of the assistant while working on a mentioned question. */
+export type BotStatus = 'THINKING' | 'DRAFT_READY' | 'THROTTLED' | 'FAILED';
+
+/**
+ * Private status event pushed to the asker while NexusBuddy works.
+ * Delivered on `/user/queue/chat/bot-status`.
+ */
+export interface BotStatusEvent {
+    conversationId: number;
+    status: BotStatus;
+    message?: string;
+    /** Present on `DRAFT_READY`. */
+    draftId?: number;
 }

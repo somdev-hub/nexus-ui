@@ -1,6 +1,16 @@
 import apiClient from '@/lib/api-client/api-client';
 import type { PaginatedResponse } from '@/types/paginated-response';
 import type { GoodsReceipt } from '@/types/procurement';
+import type {
+    OtherCharge,
+    SupplierInvoice,
+} from '@/types/supplier-invoices';
+
+export type {
+    OtherCharge,
+    SupplierInvoice,
+    SupplierInvoiceLine,
+} from '@/types/supplier-invoices';
 
 // ─────────────────────────────────────────────────────────────
 // Supplier-raised invoicing: the supplier validates the shared
@@ -11,52 +21,6 @@ import type { GoodsReceipt } from '@/types/procurement';
 // ─────────────────────────────────────────────────────────────
 
 const BASE = '/iam/core/supplier';
-
-export interface SupplierInvoiceLine {
-    invoiceLineItemId?: number;
-    poLineItemId?: number;
-    grLineItemId?: number;
-    lineNumber?: number;
-    quantityInvoiced?: number;
-    unitPrice?: number;
-    lineTotal?: number;
-    unitOfMeasure?: string;
-    notes?: string;
-    description?: string;
-}
-
-export interface SupplierInvoice {
-    invoiceId: number;
-    invoiceNumber: string;
-    purchaseOrderId: number;
-    poNumber?: string;
-    supplierId: number;
-    supplierName?: string;
-    status: string;
-    invoiceDate?: string;
-    dueDate?: string;
-    totalAmount: number;
-    taxAmount?: number;
-    otherCharges?: number;
-    otherChargesBreakdown?: string;
-    currency: string;
-    paymentTerms?: string;
-    supplierInvoiceNumber?: string;
-    notes?: string;
-    lineItems?: SupplierInvoiceLine[];
-    approvedBy?: string;
-    approvedAt?: string;
-    rejectionReason?: string;
-    submittedAt?: string;
-    paidAt?: string;
-    createdAt: string;
-    updatedAt: string;
-}
-
-export interface OtherCharge {
-    amount: string;
-    description: string;
-}
 
 export function parseChargesBreakdown(value?: string | null): OtherCharge[] {
     if (!value) return [];

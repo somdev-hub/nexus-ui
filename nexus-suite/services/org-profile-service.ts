@@ -1,28 +1,13 @@
 import apiClient from '@/lib/api-client/api-client';
+import type { OrgAddress } from '@/types/org-profile';
+
+export type { OrgAddress } from '@/types/org-profile';
 
 // ─────────────────────────────────────────────────────────────
 // Organization profile (org bank/account details + addresses).
 // Served by the HR module via the IAM gateway; the buyer org's
 // addresses feed PO shipping/billing selection.
 // ─────────────────────────────────────────────────────────────
-
-export interface OrgAddress {
-    orgAddressId?: number;
-    orgId?: number;
-    label?: string;
-    addressType?: string;
-    addressLine1?: string;
-    addressLine2?: string;
-    city?: string;
-    state?: string;
-    country?: string;
-    pincode?: string;
-    contactName?: string;
-    contactPhone?: string;
-    isDefaultBilling?: boolean;
-    isDefaultShipping?: boolean;
-    isActive?: boolean;
-}
 
 function toAddressList(data: unknown): OrgAddress[] {
     if (Array.isArray(data)) return data as OrgAddress[];

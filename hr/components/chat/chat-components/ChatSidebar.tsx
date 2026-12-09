@@ -22,6 +22,46 @@ interface ChatSidebarProps {
 	onStartDirectChat: (user: { id: number; name: string; profilePhoto?: string }) => void;
 }
 
+/**
+ * Normal conversations first, then muted, then blocked, so a muted or blocked
+ * conversation never jumps to the top of the list.
+ */
+function conversationTier(conv: ChatConversation): number {
+	if (conv.isBlocked) return 2;
+	if (conv.isMuted) return 1;
+	return 0;
+}
+
+/** Max characters shown for the last-message preview in the sidebar. */
+const LAST_MESSAGE_PREVIEW_MAX = 30;
+
+function truncateLastMessage(text: string): string {
+	if (text.length <= LAST_MESSAGE_PREVIEW_MAX) return text;
+	return text.slice(0, LAST_MESSAGE_PREVIEW_MAX).trimEnd() + '…';
+}
+
+function compareConversations(
+	a: ChatConversation,
+	b: ChatConversation
+): number {
+	const tierDiff = conversationTier(a) - conversationTier(b);
+	if (tierDiff !== 0) return tierDiff;
+
+	// Within a tier: conversations that never had a message come first (new
+	// chats), then the rest by most recent message.
+	const aNew = !a.lastMessageAt;
+	const bNew = !b.lastMessageAt;
+	if (aNew !== bNew) return aNew ? -1 : 1;
+	if (aNew) {
+		const ca = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+		const cb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+		return cb - ca;
+	}
+	const timeA = a.lastMessageAt ? new Date(a.lastMessageAt).getTime() : 0;
+	const timeB = b.lastMessageAt ? new Date(b.lastMessageAt).getTime() : 0;
+	return timeB - timeA;
+}
+
 export function ChatSidebar({
 	conversations,
 	isLoadingConvs,
@@ -98,27 +138,7 @@ export function ChatSidebar({
 						</p>
 					) : (
 						[...conversations]
-							.sort((a, b) => {
-								const aNew = !a.lastMessageAt;
-								const bNew = !b.lastMessageAt;
-								if (aNew !== bNew) return aNew ? -1 : 1;
-								if (aNew) {
-									const ca = a.createdAt
-										? new Date(a.createdAt).getTime()
-										: 0;
-									const cb = b.createdAt
-										? new Date(b.createdAt).getTime()
-										: 0;
-									return cb - ca;
-								}
-								const timeA = a.lastMessageAt
-									? new Date(a.lastMessageAt).getTime()
-									: 0;
-								const timeB = b.lastMessageAt
-									? new Date(b.lastMessageAt).getTime()
-									: 0;
-								return timeB - timeA;
-							})
+							.sort(compareConversations)
 							.map((conv) => {
 								const displayName =
 									conv.chatConversationName ||
@@ -131,11 +151,14 @@ export function ChatSidebar({
 									? null
 									: conv.otherParticipantName?.charAt(0) ||
 									displayName.charAt(0);
-								const lastMsg = conv.lastMessage || (
-									<span className="text-primary font-medium">
-										Start a conversation
-									</span>
-								);
+								const lastMsgRaw = conv.lastMessage;
+								const lastMsg = lastMsgRaw
+									? truncateLastMessage(lastMsgRaw)
+									: (
+										<span className="text-primary font-medium">
+											Start a conversation
+										</span>
+									);
 								const lastMsgTime = conv.lastMessageAt
 									? new Date(
 										conv.lastMessageAt

@@ -101,6 +101,19 @@ export interface NexusBuddyAvailableToolsResponse {
     permissions: string[];
 }
 
+export interface ServerConversation {
+    id: number;
+    userId: string;
+    orgId?: number;
+    title: string;
+    context?: string;
+    messagesJson: string;
+    backendConversationId?: string;
+    createdAt: string;
+    updatedAt: string;
+    isActive: boolean;
+}
+
 /**
  * Chat message for UI display
  */

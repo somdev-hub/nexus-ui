@@ -31,8 +31,10 @@ import type {
     CapacityFilter,
     LogisticsDashboard,
     LoadBoardShipment,
+    UnitSpecs,
 } from '@/types/logistics-ops';
 
+export type { CapacityUnitOption, UnitSpecs } from '@/types/logistics-ops';
 const BASE = '/iam/core/logistics';
 
 // ─────────────────────────────────────────────────────────────
@@ -53,8 +55,6 @@ export const CAPACITY_UNITS = [
     'SHIPPING_CONTAINER',
     'FREIGHT_CONTAINER',
 ] as const;
-
-export type CapacityUnitOption = (typeof CAPACITY_UNITS)[number];
 
 export const TRANSPORT_MODES = [
     'ROAD',
@@ -92,15 +92,6 @@ export function capacityUnitLabel(unit?: string | null): string {
     return (
         UNIT_LABELS[String(unit).toUpperCase()] ?? String(unit).toLowerCase()
     );
-}
-
-export interface UnitSpecs {
-    unitLength?: number | null;
-    unitWidth?: number | null;
-    unitHeight?: number | null;
-    dimensionUom?: string | null;
-    unitVolume?: number | null;
-    volumeUom?: string | null;
 }
 
 /** "12 × 2.4 × 2.6 M · 76 CBM each" or null when no specs present. */

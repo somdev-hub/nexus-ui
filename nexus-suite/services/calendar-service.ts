@@ -10,6 +10,9 @@ import { getCapacities } from './supplier-capacity-service';
 import { getQuotations, getForecasts } from './supplier-commercial-service';
 import { getPurchaseOrders } from './purchase-orders-service';
 import { getGoodsReceipts, getInvoices } from './procurement-extended-service';
+import type { CalendarActivity, CalendarKindMeta } from '@/types/calendar';
+
+export type { CalendarActivity, CalendarKindMeta } from '@/types/calendar';
 
 // ─────────────────────────────────────────────────────────────
 // Suite calendar aggregation (shared by the logistics, supplier
@@ -19,30 +22,6 @@ import { getGoodsReceipts, getInvoices } from './procurement-extended-service';
 // domain data. No new backend entity is introduced: every
 // activity shown originates from an already-owned domain.
 // ─────────────────────────────────────────────────────────────
-
-export interface CalendarActivity {
-    id: string;
-    /** Activity kind, e.g. 'pickup', 'order', 'purchase', 'invoice' */
-    kind: string;
-    title: string;
-    /** ISO datetime string */
-    start: string;
-    /** ISO datetime string (optional, for ranged activities) */
-    end?: string;
-    allDay?: boolean;
-    status?: string;
-    shipmentId?: number;
-    shipmentNumber?: string;
-    description?: string;
-    location?: string;
-    /** Deep link to the owning portal page */
-    href?: string;
-}
-
-export interface CalendarKindMeta {
-    value: string;
-    label: string;
-}
 
 function inRange(iso: string | undefined, start: number, end: number): boolean {
     if (!iso) return false;

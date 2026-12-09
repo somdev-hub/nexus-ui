@@ -3,9 +3,19 @@
 import { useToast } from '@/hooks/use-toast';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
 import { chatService } from '@/services';
-import type { ChatConversation, User } from '@/types/chat';
+import type { User } from '@/types/chat';
 import { Flag, MessageCircle, Pin, X } from 'lucide-react';
-import { useCallback, useEffect, useRef } from 'react';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
     useChatActions,
@@ -19,6 +29,7 @@ import {
 import { ChatHeader } from './ChatHeader';
 import { ChatInput } from './ChatInput';
 import { ChatMessages } from './ChatMessages';
+import { BotDraftCard } from './BotDraftCard';
 import { ChatSidebar } from './ChatSidebar';
 import { ConversationDetails } from './ConversationDetails';
 import { DeleteConversationDialog } from './DeleteConversationDialog';
@@ -40,6 +51,9 @@ export function ChatInterface({
     const userId = userIdStr ? Number(userIdStr) : null;
     const orgId = orgIdStr ? Number(orgIdStr) : null;
     const { toast } = useToast();
+
+    // Inter-org direct-chat consent
+    const [interOrgTarget, setInterOrgTarget] = useState<User | null>(null);
 
     // State from store
     const conversations = useConversations();
@@ -68,19 +82,23 @@ export function ChatInterface({
 
     // Load messages when conversation changes
     useEffect(() => {
-        if (selectedConvId && userId && orgId) {
-            actions.loadMessages(selectedConvId, userId, orgId);
-            actions.loadConversationDetails(selectedConvId, userId, orgId);
-            // Reset details view when switching conversations (show chat, not details)
-            actions.setIsConversationDetailsOpen(false);
-            const cleanup = actions.setupSubscriptions(
-                selectedConvId,
-                userId,
-                orgId
-            );
-            return cleanup;
-        }
+        if (!selectedConvId || !userId || !orgId) return;
+
+        actions.loadMessages(selectedConvId, userId, orgId);
+        actions.loadConversationDetails(selectedConvId, userId, orgId);
+        // Restore drafts created before this session/reconnect; private pushes
+        // are fire-and-forget so the store cannot rely on them alone.
+        actions.fetchBotDrafts(selectedConvId, userId, orgId);
+        // Reset details view when switching conversations (show chat, not details)
+        actions.setIsConversationDetailsOpen(false);
     }, [selectedConvId, userId, orgId, actions]);
+
+    // (Re)subscribe only once the socket is actually connected. User queues are
+    // session-scoped, so this also re-registers them after a reconnect.
+    useEffect(() => {
+        if (!selectedConvId || !userId || !orgId || !ui.wsConnected) return;
+        return actions.setupSubscriptions(selectedConvId, userId, orgId);
+    }, [selectedConvId, userId, orgId, ui.wsConnected, actions]);
 
     // Heartbeat
     useEffect(() => {
@@ -102,40 +120,6 @@ export function ChatInterface({
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages]);
-
-    // Update unread count periodically
-    useEffect(() => {
-        if (!userId || !orgId) return;
-        const interval = setInterval(async () => {
-            try {
-                const fresh = await chatService.getConversations(userId, orgId);
-                const prevMap = new Map(
-                    conversations.map((c) => [c.chatConversationId, c])
-                );
-                const updated = fresh.map((c: ChatConversation) => {
-                    const old = prevMap.get(c.chatConversationId);
-                    if (!old) return c;
-                    const hadNew =
-                        !!c.lastMessageAt &&
-                        !!old.lastMessageAt &&
-                        new Date(c.lastMessageAt).getTime() >
-                            new Date(old.lastMessageAt).getTime();
-                    return {
-                        ...c,
-                        unreadCount: hadNew
-                            ? (old.unreadCount ?? 0) + 1
-                            : selectedConvId === c.chatConversationId
-                              ? 0
-                              : (old.unreadCount ?? c.unreadCount ?? 0),
-                    };
-                });
-                actions.setConversations(updated);
-            } catch {
-                // ignore
-            }
-        }, 5000);
-        return () => clearInterval(interval);
-    }, [userId, orgId, conversations, selectedConvId, actions]);
 
     // Global conversation subscriptions
     useEffect(() => {
@@ -179,6 +163,15 @@ export function ChatInterface({
     const handleCreateDirectChat = useCallback(
         async (targetUser: User) => {
             if (!userId || !orgId) return;
+            const isInterOrg =
+                targetUser.orgId &&
+                targetUser.orgId !== orgId &&
+                targetUser.id !== userId;
+            // NexusBuddy (participantId -1) is handled by the bot flow, not here.
+            if (isInterOrg) {
+                setInterOrgTarget(targetUser);
+                return;
+            }
             const conv = await actions.createDirectConversation(
                 targetUser,
                 userId,
@@ -198,6 +191,27 @@ export function ChatInterface({
         },
         [userId, orgId, userName, userAvatar, actions, toast]
     );
+
+    const handleInterOrgConfirm = async () => {
+        if (!interOrgTarget || !userId || !orgId) return;
+        setInterOrgTarget(null);
+        const conv = await actions.createDirectConversation(
+            interOrgTarget,
+            userId,
+            orgId,
+            userName,
+            userAvatar
+        );
+        if (conv) {
+            actions.setSelectedConvId(conv.chatConversationId);
+            toast({ title: `Chat started with ${interOrgTarget.name}` });
+        } else {
+            toast({
+                title: 'Failed to start chat',
+                variant: 'destructive',
+            });
+        }
+    };
 
     const getOrgBadgeColor = (orgType?: string) => {
         switch (orgType?.toUpperCase()) {
@@ -327,6 +341,9 @@ export function ChatInterface({
 
                                 <TypingIndicator />
 
+                                {/* Private assistant drafts (visible only to the asker) */}
+                                <BotDraftCard />
+
                                 <ChatInput />
                             </>
                         )}
@@ -350,6 +367,45 @@ export function ChatInterface({
 
             {/* Delete Conversation Dialog */}
             <DeleteConversationDialog />
+
+            {/* Inter-org direct-chat consent dialog */}
+            {interOrgTarget && (
+                <AlertDialog
+                    open={!!interOrgTarget}
+                    onOpenChange={() => setInterOrgTarget(null)}
+                >
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>
+                                Cross-organisation chat
+                            </AlertDialogTitle>
+                            <AlertDialogDescription>
+                                You are about to start a direct chat with{' '}
+                                <strong>{interOrgTarget.name}</strong>, who
+                                belongs to a different organisation
+                                ({interOrgTarget.orgName || `Org ${
+                                    interOrgTarget.orgId
+                                }`}). The conversation and any assistant
+                                drafts will stay within your organisation's
+                                scope.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel
+                                onClick={() => setInterOrgTarget(null)}
+                            >
+                                Cancel
+                            </AlertDialogCancel>
+                            <AlertDialogAction
+                                onClick={handleInterOrgConfirm}
+                                className="bg-indigo-600 text-white hover:bg-indigo-700"
+                            >
+                                Start chat
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            )}
         </div>
     );
 }

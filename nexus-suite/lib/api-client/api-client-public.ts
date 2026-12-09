@@ -71,7 +71,7 @@ const responseErrorHandler = async (error: AxiosError) => {
 const apiClientPublic = axios.create({
     baseURL: PUBLIC_PROXY_BASE,
     withCredentials: true,
-    timeout: 30000,
+    timeout: 600000, // 10 minutes — NexusBuddy (LLM + tool calls) can be slow
 });
 
 apiClientPublic.interceptors.request.use(

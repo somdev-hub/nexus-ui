@@ -7,6 +7,7 @@ import type {
     VmiFilter,
     ConsignmentSummary,
     VmiSuggestion,
+    PartialShipmentResponse,
 } from '@/types/supplier';
 
 const CONS_BASE = '/iam/core/supplier/consignment';
@@ -48,22 +49,28 @@ export async function fillConsignment(
     pickupAddress?: string,
     deliveryAddress?: string,
     quantity?: number
-) {
+): Promise<PartialShipmentResponse> {
     const body: Record<string, unknown> = {};
     if (pickupAddress) body.pickupAddress = pickupAddress;
     if (deliveryAddress) body.deliveryAddress = deliveryAddress;
     if (quantity !== undefined && quantity !== null) {
         body.quantity = quantity;
     }
-    const res = await apiClient.post<any>(`${CONS_BASE}/${id}/fill`, body);
+    const res = await apiClient.post<PartialShipmentResponse>(
+        `${CONS_BASE}/${id}/fill`,
+        body
+    );
     return res.data;
 }
 
 export async function updateConsignment(
     id: number,
     data: Partial<ConsignmentStock>
-) {
-    const res = await apiClient.put<any>(`${CONS_BASE}/${id}/update`, data);
+): Promise<ConsignmentStock> {
+    const res = await apiClient.put<ConsignmentStock>(
+        `${CONS_BASE}/${id}/update`,
+        data
+    );
     return res.data;
 }
 export async function adjustConsignment(

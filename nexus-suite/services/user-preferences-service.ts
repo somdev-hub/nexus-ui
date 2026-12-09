@@ -1,23 +1,10 @@
 import apiClient from '@/lib/api-client/api-client';
+import type { UserPreference, UserPreferenceInput } from '@/types/user-preferences';
+
+export type { UserPreference, UserPreferenceInput } from '@/types/user-preferences';
 
 /** Setting group used by the appearance page. */
 export const APPEARANCE_SETTING = 'appearance';
-
-export type UserPreference = {
-    userPreferenceId: number;
-    userId: number;
-    settingName: string;
-    key: string;
-    value: unknown;
-    isActive: boolean;
-    createdAt?: string;
-    updatedAt?: string;
-};
-
-export type UserPreferenceInput = {
-    key: string;
-    value: unknown;
-};
 
 /**
  * Fetches a user's stored preferences for a setting group as a `key -> value`

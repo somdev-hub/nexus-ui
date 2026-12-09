@@ -25,6 +25,7 @@ import {
     useSelectedConvDetails,
 } from '@/store/chatStore';
 import { useUserMetadata } from '@/hooks/use-user-metadata';
+import type { ChatConversationParticipant } from '@/types/chat';
 
 export function ChatInput() {
     const { userId: userIdStr, orgId: orgIdStr } = useUserMetadata();
@@ -63,22 +64,54 @@ export function ChatInput() {
     // participant even when the displayed name is shortened.
     const [mentionRanges, setMentionRanges] = useState<MentionRange[]>([]);
 
-    // Members that can be tagged in this group (never yourself).
+    // NexusBuddy is always mentionable (direct chats and groups), even when
+    // the backend hasn't returned the bot participant row yet.
+    const botCandidate: ChatConversationParticipant = {
+        chatConversationParticipantsId: 0,
+        participantId: -1,
+        participantName: 'NexusBuddy',
+        participantEmail: 'nexusbuddy@bot.nexus',
+        participantMob: '',
+        participantRole: 'ASSISTANT',
+        participantAvatar: '/nexusbuddy-avatar.svg',
+        isChatCreator: false,
+        chatParticipantType: 'BOT',
+        joinedAt: '',
+        lastSeenAt: '',
+        chatParticipantStatus: 'JOINED',
+        chatParticipantCurrentStatus: 'OFFLINE',
+        lastRead: '',
+        updatedAt: '',
+        isActive: true,
+    };
+
+    // Members that can be tagged. In a group, any other member. In a direct
+    // chat, only NexusBuddy (participantId -1) is mentionable.
     const mentionCandidates = useMemo(() => {
         const participants =
             selectedConvDetails?.chatConversationParticipants ?? [];
-        return participants.filter(
-            (p) =>
-                p.participantId !== userId &&
-                p.chatParticipantStatus !== 'LEFT' &&
-                !!p.participantName
-        );
-    }, [selectedConvDetails, userId]);
+        if (isGroup) {
+            const candidates = participants.filter(
+                (p) =>
+                    p.participantId !== userId &&
+                    p.chatParticipantStatus !== 'LEFT' &&
+                    !!p.participantName
+            );
+            // Ensure NexusBuddy is always mentionable in groups too
+            if (!candidates.some((p) => p.participantId === -1)) {
+                return [...candidates, botCandidate];
+            }
+            return candidates;
+        }
+        // Direct chat: NexusBuddy is the only mentionable participant
+        const existingBot = participants.find((p) => p.participantId === -1);
+        return existingBot ? [existingBot] : [botCandidate];
+    }, [selectedConvDetails, userId, isGroup]);
 
     const suggestions = useMemo(() => {
-        if (!isGroup || !activeMention) return [];
+        if (!activeMention) return [];
         return filterMentionCandidates(mentionCandidates, activeMention.query);
-    }, [isGroup, activeMention, mentionCandidates]);
+    }, [activeMention, mentionCandidates]);
 
     // Ranges that still resolve against the current text and members.
     const activeMentionRanges = useMemo(() => {
@@ -109,13 +142,9 @@ export function ChatInput() {
         setMentionRanges((prev) =>
             updateMentionRanges(prev, newMessage, value)
         );
-        if (isGroup) {
-            const caret = e.target.selectionStart ?? value.length;
-            setActiveMention(getActiveMention(value, caret));
-            setHighlightedIndex(0);
-        } else if (activeMention) {
-            setActiveMention(null);
-        }
+        const caret = e.target.selectionStart ?? value.length;
+        setActiveMention(getActiveMention(value, caret));
+        setHighlightedIndex(0);
         if (wsConnected && selectedConvId && userId) {
             actions.sendTypingIndicator(selectedConvId, userId, true);
         }
@@ -161,17 +190,14 @@ export function ChatInput() {
 
     const handleSend = () => {
         if (!selectedConvId || !userId || !orgId) return;
-        const mentionedParticipantIds = isGroup
-            ? [
-                  ...new Set([
-                      ...mentionIdsFromRanges(activeMentionRanges),
-                      ...findMentionedParticipantIds(
-                          newMessage,
-                          mentionCandidates
-                      ),
-                  ]),
-              ]
-            : [];
+        const mentionedParticipantIds = [
+            ...new Set([
+                ...mentionIdsFromRanges(activeMentionRanges),
+                ...findMentionedParticipantIds(newMessage, mentionCandidates),
+                // Literal text fallback: @NexusBuddy or @Nexus Buddy (case-insensitive)
+                ...(/@nexus\s*buddy\b/i.test(newMessage) ? [-1] : []),
+            ]),
+        ];
         setActiveMention(null);
         setMentionRanges([]);
         actions.sendMessage(
@@ -192,7 +218,7 @@ export function ChatInput() {
     const trimMentionOnBackspace = (
         e: React.KeyboardEvent<HTMLInputElement>
     ): boolean => {
-        if (!isGroup || activeMentionRanges.length === 0) return false;
+        if (activeMentionRanges.length === 0) return false;
         const input = inputRef.current;
         if (!input) return false;
         const caret = input.selectionStart ?? 0;

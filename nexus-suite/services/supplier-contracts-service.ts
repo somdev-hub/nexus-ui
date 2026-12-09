@@ -1,6 +1,7 @@
 import apiClient from '@/lib/api-client/api-client';
 import { PaginatedResponse } from '@/types/paginated-response';
 import type {
+    ContractDocumentContent,
     SupplierContract,
     SupplierContractCreateRequest,
     SupplierContractDocumentResponse,
@@ -9,6 +10,8 @@ import type {
     SupplierContractSummary,
     SupplierContractUpdateRequest,
 } from '@/types/supplier-contracts';
+
+export type { ContractDocumentContent } from '@/types/supplier-contracts';
 
 // ─────────────────────────────────────────────────────────────
 // Supplier Contracts API Service
@@ -158,11 +161,6 @@ export async function getSupplierContractSummary(): Promise<SupplierContractSumm
 // ─────────────────────────────────────────────────────────────
 // Contract document (encrypted .md in DMS via Core)
 // ─────────────────────────────────────────────────────────────
-
-export interface ContractDocumentContent {
-    fileName?: string;
-    content?: string;
-}
 
 export async function uploadContractTextDocument(
     contractId: number,

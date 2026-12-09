@@ -32,6 +32,49 @@ export interface Product {
     updatedBy: string;
 }
 
+export interface ProductMaterialRequirementApiDto {
+    materialId?: number;
+    materialName?: string;
+    material?: string | { materialId?: number; name?: string } | null;
+    quantity?: number;
+}
+
+export interface ProductApiDto {
+    productId?: number;
+    id?: number;
+    productCode?: string;
+    code?: string;
+    productName?: string;
+    name?: string;
+    description?: string;
+    category?: string;
+    productCategory?: string;
+    subCategory?: string;
+    brand?: string;
+    unitOfMeasure?: string;
+    unitPrice?: number;
+    price?: number;
+    sellingPrice?: number;
+    currency?: string;
+    taxRate?: number;
+    taxPercentage?: number;
+    isActive?: boolean;
+    productStatus?: string;
+    minOrderQuantity?: number;
+    maxOrderQuantity?: number;
+    leadTimeDays?: number;
+    weight?: number;
+    dimensions?: string;
+    barcode?: string;
+    sku?: string;
+    tags?: string[];
+    materialRequirements?: ProductMaterialRequirementApiDto[];
+    createdAt?: string;
+    updatedAt?: string;
+    createdBy?: string;
+    updatedBy?: string;
+}
+
 export interface ProductCreateRequest {
     productCode: string;
     productName: string;

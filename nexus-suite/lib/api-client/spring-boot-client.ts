@@ -42,7 +42,7 @@ console.log(
 const createSpringBootClient = (): AxiosInstance => {
     const instance = axios.create({
         baseURL: SPRING_BOOT_API,
-        timeout: 30000,
+        timeout: 600000, // 10 minutes — NexusBuddy (LLM + tool calls) can be slow
         maxRedirects: 5,
     });
 

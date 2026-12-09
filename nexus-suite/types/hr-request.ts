@@ -25,6 +25,18 @@ export type LeaveType =
     | 'UNPAID_LEAVE'
     | 'COMPENSATORY_OFF';
 
+export interface ApplyHrRequestPayload {
+    empId: number;
+    hrRequestType: RequestType;
+    remarks?: string;
+    fromDate?: string;
+    toDate?: string;
+    checkInHours?: string;
+    checkOutHours?: string;
+    halfDay?: boolean;
+    leaveType?: string;
+}
+
 export interface TodayHrRequest {
     requestId: number;
     requestType: RequestType;

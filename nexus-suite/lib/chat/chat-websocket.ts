@@ -25,6 +25,25 @@ class ChatWebSocketService {
         this.config = config;
         this.isManualDisconnect = false;
 
+        // Reuse a healthy connection instead of opening a second one. A caller
+        // that reconnects (React remount, navigation) used to replace `client`
+        // while the previous socket stayed open; subscriptions made on the old
+        // socket were then invisible to every later subscribe() call, which
+        // silently killed private queues such as the bot drafts.
+        if (this.client?.connected) {
+            this.config = config;
+            return;
+        }
+        if (this.client) {
+            try {
+                await this.client.deactivate();
+            } catch {
+                // Nothing left to clean up.
+            }
+            this.client = null;
+            this.subscriptions.clear();
+        }
+
         // Get token from BFF
         const tokenResponse = await fetch(TOKEN_ENDPOINT, {
             credentials: 'include',

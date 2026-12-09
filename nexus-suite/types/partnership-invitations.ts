@@ -1,5 +1,7 @@
 import type { PaginatedResponse } from './paginated-response';
 
+export type InvitationRole = 'retailer' | 'supplier' | 'logistics';
+
 export type PartnershipInvitationContext =
     'RETAILER_SUPPLIER' | 'RETAILER_LOGISTICS' | 'SUPPLIER_LOGISTICS';
 

@@ -1,6 +1,7 @@
 import apiClient from '@/lib/api-client/api-client';
-import { PaginatedResponse } from '@/types/paginated-response';
+import type { PaginatedResponse } from '@/types/paginated-response';
 import type {
+    ProductApiDto,
     Product,
     ProductCreateRequest,
     ProductFilter,
@@ -93,7 +94,7 @@ function toBackendUpdatePayload(
     return out;
 }
 
-function toFrontendProduct(raw: any): Product {
+function toFrontendProduct(raw: ProductApiDto): Product {
     return {
         productId: raw.productId ?? raw.id ?? 0,
         productCode: raw.productCode ?? raw.code ?? '',
@@ -117,9 +118,18 @@ function toFrontendProduct(raw: any): Product {
         barcode: raw.barcode ?? '',
         sku: raw.sku ?? '',
         tags: raw.tags ?? [],
-        materials: (raw.materialRequirements ?? []).map((mr: any) => ({
-            materialId: mr.materialId ?? mr.material?.materialId ?? 0,
-            materialName: mr.material ?? mr.material?.name ?? '',
+        materials: (raw.materialRequirements ?? []).map((mr) => ({
+            materialId:
+                mr.materialId ??
+                (typeof mr.material === 'object' && mr.material !== null
+                    ? mr.material.materialId
+                    : undefined) ??
+                0,
+            materialName:
+                mr.materialName ??
+                (typeof mr.material === 'string'
+                    ? mr.material
+                    : (mr.material?.name ?? '')),
             quantity: mr.quantity ?? 0,
         })),
         createdAt: raw.createdAt ?? '',
@@ -142,14 +152,15 @@ export async function getProducts(
     const query = params.toString();
     const url = query ? `${BASE_PATH}/all?${query}` : `${BASE_PATH}/all`;
 
-    const response = await apiClient.get<any>(url);
+    const response =
+        await apiClient.get<PaginatedResponse<ProductApiDto>>(url);
     const page = response.data;
     const content = (page.content ?? []).map(toFrontendProduct);
     if (
         typeof window !== 'undefined' &&
         content.length > 0 &&
         content.every(
-            (p: Product) => !p.productId || (p as any).productId === 0
+            (p: Product) => !p.productId || p.productId === 0
         )
     ) {
         // Backend is not returning IDs (stale Core build?) — table actions
@@ -162,18 +173,20 @@ export async function getProducts(
     return {
         ...page,
         content,
-    } as PaginatedResponse<Product>;
+    };
 }
 
 export async function getProductById(productId: number): Promise<Product> {
-    const response = await apiClient.get<any>(`${BASE_PATH}/${productId}`);
+    const response = await apiClient.get<ProductApiDto>(
+        `${BASE_PATH}/${productId}`
+    );
     return toFrontendProduct(response.data);
 }
 
 export async function createProduct(
     data: ProductCreateRequest
 ): Promise<Product> {
-    const response = await apiClient.post<any>(
+    const response = await apiClient.post<ProductApiDto>(
         `${BASE_PATH}/add`,
         toBackendCreatePayload(data)
     );
@@ -184,7 +197,7 @@ export async function updateProduct(
     productId: number,
     data: ProductUpdateRequest
 ): Promise<Product> {
-    const response = await apiClient.put<any>(
+    const response = await apiClient.put<ProductApiDto>(
         `${BASE_PATH}/${productId}/update`,
         toBackendUpdatePayload(data)
     );

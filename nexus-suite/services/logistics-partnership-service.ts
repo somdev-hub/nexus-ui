@@ -1,11 +1,12 @@
 import apiClient from '@/lib/api-client/api-client';
 import type { PaginatedResponse } from '@/types/paginated-response';
+import type { QuotationCreateRequest } from '@/types/logistics-partnership';
 import type {
     LogisticsPartnershipQuotation,
     PrivateRouteRow,
-    QuotationRouteLine,
-} from '@/services/supplier-logistics-service';
+} from '@/types/supplier-logistics';
 
+export type { QuotationCreateRequest } from '@/types/logistics-partnership';
 // ─────────────────────────────────────────────────────────────
 // Logistics side: raise counter-quotations on long-term proposals,
 // maintain private partnership routes, activate & terminate.
@@ -21,16 +22,6 @@ function toQuery(params: Record<string, unknown> = {}): string {
     });
     const q = p.toString();
     return q ? `?${q}` : '';
-}
-
-export interface QuotationCreateRequest {
-    invitationId: number;
-    routeLines: QuotationRouteLine[];
-    totalAmount?: number;
-    currency?: string;
-    validityStart?: string;
-    validityEnd?: string;
-    terms?: string;
 }
 
 export async function createPartnershipQuotation(

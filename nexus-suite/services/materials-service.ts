@@ -1,11 +1,12 @@
 import apiClient from '@/lib/api-client/api-client';
 import type {
     Material,
+    MaterialApiDto,
     MaterialCreateRequest,
     MaterialFilter,
     MaterialUpdateRequest,
 } from '@/types/materials';
-import { PaginatedResponse } from '@/types/paginated-response';
+import type { PaginatedResponse } from '@/types/paginated-response';
 
 // ─────────────────────────────────────────────────────────────
 // Materials API Service
@@ -13,7 +14,7 @@ import { PaginatedResponse } from '@/types/paginated-response';
 
 const BASE_PATH = '/iam/core/retailer/materials';
 
-function toFrontendMaterial(raw: any): Material {
+function toFrontendMaterial(raw: MaterialApiDto): Material {
     return {
         materialId: raw.materialId ?? 0,
         materialCode: raw.code ?? raw.materialCode ?? '',
@@ -54,14 +55,17 @@ export async function getMaterials(
     const query = params.toString();
     const url = query ? `${BASE_PATH}/all?${query}` : `${BASE_PATH}/all`;
 
-    const response = await apiClient.get<any>(url);
+    const response =
+        await apiClient.get<PaginatedResponse<MaterialApiDto>>(url);
     const page = response.data;
-    const content = (page.content ?? []).map(toFrontendMaterial);
-    return { ...page, content } as PaginatedResponse<Material>;
+    const content = page.content.map(toFrontendMaterial);
+    return { ...page, content };
 }
 
 export async function getMaterialById(materialId: number): Promise<Material> {
-    const response = await apiClient.get<any>(`${BASE_PATH}/${materialId}`);
+    const response = await apiClient.get<MaterialApiDto>(
+        `${BASE_PATH}/${materialId}`
+    );
     return toFrontendMaterial(response.data);
 }
 

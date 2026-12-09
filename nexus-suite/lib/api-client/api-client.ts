@@ -258,13 +258,13 @@ const responseErrorHandlerWithNotify = async (error: AxiosError) => {
 const apiClient = axios.create({
     baseURL: PROXY_BASE,
     withCredentials: true,
-    timeout: 30000,
+    timeout: 600000, // 10 minutes — NexusBuddy (LLM + tool calls) can be slow
 });
 
 const apiClientMultipart = axios.create({
     baseURL: PROXY_BASE,
     withCredentials: true,
-    timeout: 30000,
+    timeout: 600000, // 10 minutes — NexusBuddy (LLM + tool calls) can be slow
 });
 
 apiClient.interceptors.request.use(requestInterceptor, requestErrorHandler);

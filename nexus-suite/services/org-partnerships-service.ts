@@ -1,5 +1,11 @@
 import apiClient from '@/lib/api-client/api-client';
 import type { PaginatedResponse } from '@/types/paginated-response';
+import type {
+    OrgPartnership,
+    PartnershipEditPayload,
+} from '@/types/org-partnerships';
+
+export type { OrgPartnership, PartnershipEditPayload } from '@/types/org-partnerships';
 
 // ─────────────────────────────────────────────────────────────
 // Org partnerships (supplier/logistics view): partnerships where the
@@ -9,38 +15,46 @@ import type { PaginatedResponse } from '@/types/paginated-response';
 // partnershipTerm, status, dates) — NOT the retailer Partnership type.
 // ─────────────────────────────────────────────────────────────
 
-export interface OrgPartnership {
-    partnershipId: number;
-    primaryOrgId?: number;
-    secondaryOrgId?: number;
-    primaryOrgName?: string;
-    secondaryOrgName?: string;
-    term?: string;
-    discountRate?: number;
-    status?: string;
-    startDate?: string;
-    endDate?: string;
-    agreementDocumentId?: number;
-    invitationId?: number;
-    [key: string]: unknown;
+function toOrgPartnership(raw: unknown): OrgPartnership {
+    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+        throw new TypeError('Expected partnership response to be an object');
+    }
+    const record = raw as Record<string, unknown>;
+    return {
+        ...record,
+        partnershipId:
+            asNumber(record.partnershipId) ?? asNumber(record.id) ?? 0,
+        primaryOrgId:
+            asNumber(record.primaryOrg) ?? asNumber(record.primaryOrgId),
+        secondaryOrgId:
+            asNumber(record.secondaryOrg) ?? asNumber(record.secondaryOrgId),
+        primaryOrgName: asString(record.primaryOrgName),
+        secondaryOrgName: asString(record.secondaryOrgName),
+        term:
+            asString(record.partnershipTerm) ??
+            asString(record.term) ??
+            asString(record.title) ??
+            '',
+        discountRate: asNumber(record.discountRate),
+        status: asString(record.status) ?? '',
+        startDate: asString(record.startDate) ?? '',
+        endDate: asString(record.endDate),
+        agreementDocumentId: asNumber(record.agreementDocumentId),
+        invitationId: asNumber(record.invitationId),
+    };
 }
 
-function toOrgPartnership(raw: any): OrgPartnership {
-    return {
-        partnershipId: raw.partnershipId ?? raw.id ?? 0,
-        primaryOrgId: raw.primaryOrg ?? raw.primaryOrgId,
-        secondaryOrgId: raw.secondaryOrg ?? raw.secondaryOrgId,
-        primaryOrgName: raw.primaryOrgName,
-        secondaryOrgName: raw.secondaryOrgName,
-        term: raw.partnershipTerm ?? raw.term ?? raw.title ?? '',
-        discountRate: raw.discountRate,
-        status: raw.status ?? '',
-        startDate: raw.startDate ?? '',
-        endDate: raw.endDate,
-        agreementDocumentId: raw.agreementDocumentId,
-        invitationId: raw.invitationId,
-        ...raw,
-    };
+function asNumber(value: unknown): number | undefined {
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    if (typeof value === 'string' && value.trim() !== '') {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : undefined;
+    }
+    return undefined;
+}
+
+function asString(value: unknown): string | undefined {
+    return typeof value === 'string' ? value : undefined;
 }
 
 /** Counterparty org id relative to `ownOrgId`. */
@@ -102,21 +116,29 @@ async function getOrgPartnerships(
     const response = await apiClient.get<unknown>(
         `${basePath}/all?pageNo=0&pageOffset=20`
     );
-    const data = response.data as Partial<PaginatedResponse<any>>;
-    const content = Array.isArray(data) ? data : (data.content ?? []);
+    const data: unknown = response.data;
+    const objectData =
+        typeof data === 'object' && data !== null
+            ? (data as Partial<PaginatedResponse<unknown>>)
+            : undefined;
+    const content: unknown[] = Array.isArray(data)
+        ? data
+        : (objectData?.content ?? []);
+    const partnerships = content
+        .map(toOrgPartnership);
     return {
-        content: (content as any[]).map(toOrgPartnership),
+        content: partnerships,
         pageNo: 0,
-        pageOffset: content.length,
+        pageOffset: partnerships.length,
         totalElements: Array.isArray(data)
-            ? content.length
-            : (data.totalElements ?? content.length),
+            ? partnerships.length
+            : (objectData?.totalElements ?? partnerships.length),
         totalPages: 1,
         last: true,
         first: true,
-        empty: content.length === 0,
-        numberOfElements: content.length,
-        size: content.length,
+        empty: partnerships.length === 0,
+        numberOfElements: partnerships.length,
+        size: partnerships.length,
         sort: { sorted: false, unsorted: true, empty: true },
     };
 }
@@ -133,18 +155,12 @@ export function getLogisticsPartnerships(): Promise<
     return getOrgPartnerships('/iam/core/logistics/partnerships');
 }
 
-export interface PartnershipEditPayload {
-    partnershipTerm?: string;
-    discountRate?: number;
-    endDate?: string;
-}
-
 async function updateOrgPartnership(
     basePath: string,
     partnershipId: number,
     data: PartnershipEditPayload
 ): Promise<OrgPartnership> {
-    const response = await apiClient.put<any>(
+    const response = await apiClient.put<unknown>(
         `${basePath}/${partnershipId}/update`,
         data
     );
@@ -178,7 +194,7 @@ async function updateOrgPartnershipStatus(
     partnershipId: number,
     status: string
 ): Promise<OrgPartnership> {
-    const response = await apiClient.post<any>(
+    const response = await apiClient.post<unknown>(
         `${basePath}/${partnershipId}/status`,
         { status }
     );

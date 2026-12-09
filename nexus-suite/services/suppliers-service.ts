@@ -3,10 +3,9 @@ import { PaginatedResponse } from '@/types/paginated-response';
 import type {
     Supplier,
     SupplierCreateRequest,
-    SupplierUpdateRequest,
     SupplierDiscoveryRequest,
     SupplierFilter,
-    SupplierPaginatedResponse,
+    SupplierUpdateRequest
 } from '@/types/suppliers';
 
 // ─────────────────────────────────────────────────────────────

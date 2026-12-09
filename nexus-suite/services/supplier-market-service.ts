@@ -1,5 +1,16 @@
 import apiClient from '@/lib/api-client/api-client';
 import type { PaginatedResponse } from '@/types/paginated-response';
+import type {
+    BrowseCatalogFilter,
+    SupplierBrowseItem,
+    SupplierDirectoryEntry,
+} from '@/types/supplier-market';
+
+export type {
+    BrowseCatalogFilter,
+    SupplierBrowseItem,
+    SupplierDirectoryEntry,
+} from '@/types/supplier-market';
 
 // ─────────────────────────────────────────────────────────────
 // Supplier Discovery (retailer view) API Service
@@ -16,45 +27,6 @@ import type { PaginatedResponse } from '@/types/paginated-response';
 // Every field is read defensively (?? fallbacks) — a field absent at runtime
 // must render a fallback, never crash.
 // ─────────────────────────────────────────────────────────────
-
-export interface SupplierDirectoryEntry {
-    id: number;
-    orgName: string;
-    orgType?: string;
-    city?: string;
-    country?: string;
-    trustScore?: number;
-    [key: string]: unknown;
-}
-
-export interface SupplierBrowseItem {
-    catalogId?: number;
-    id?: number;
-    name?: string;
-    code?: string;
-    sku?: string;
-    category?: string;
-    family?: string;
-    description?: string;
-    basePrice?: number;
-    unitOfMeasure?: string;
-    currency?: string;
-    status?: string;
-    accessLevel?: string;
-    supplierOrgId?: number;
-    supplierOrgName?: string;
-    updatedAt?: string;
-    [key: string]: unknown;
-}
-
-export interface BrowseCatalogFilter {
-    search?: string;
-    category?: string;
-    family?: string;
-    supplierOrgId?: number | string;
-    pageNo?: number;
-    pageOffset?: number;
-}
 
 function toArray<T>(data: unknown): T[] {
     if (Array.isArray(data)) return data as T[];

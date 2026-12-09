@@ -1,8 +1,9 @@
 import apiClient from '@/lib/api-client/api-client';
 import { PaginatedResponse } from '@/types/paginated-response';
 import type { SupplierQuotation } from '@/types/supplier';
+import type { AsnDocument, AsnPage, CounterpartyPod } from '@/types/counterparty-docs';
 
-import type { ProofOfDelivery } from '@/types/logistics-ops';
+export type { AsnDocument, AsnPage, CounterpartyPod } from '@/types/counterparty-docs';
 
 // ─────────────────────────────────────────────────────────────
 // Counterparty trade documents (retailer / supplier / logistics
@@ -10,53 +11,6 @@ import type { ProofOfDelivery } from '@/types/logistics-ops';
 // Backend paths below are served via the IAM gateway; a parallel
 // workstream adds the gateway routes + Core handlers.
 // ─────────────────────────────────────────────────────────────
-
-export interface AsnDocument {
-    asnId?: number;
-    asnNumber?: string;
-    purchaseOrderId?: number;
-    poNumber?: string;
-    shipmentId?: number;
-    referenceType?: string;
-    referenceId?: number;
-    materialId?: number;
-    materialName?: string;
-    unitOfMeasure?: string;
-    buyerOrgId?: number;
-    supplierOrgId?: number;
-    buyerOrgName?: string;
-    supplierOrgName?: string;
-    status?: string;
-    // Dispatch detail: what is physically on this truck (the ASN's own
-    // purpose — the PO stays the commercial order: what was asked for).
-    shipmentNumber?: string;
-    shipmentStatus?: string;
-    trackingNumber?: string;
-    carrierName?: string;
-    logisticsOrgName?: string;
-    pickupLocation?: string;
-    deliveryLocation?: string;
-    pickupDate?: string;
-    deliveryDate?: string;
-    orderedQuantity?: number;
-    shippedQuantity?: number;
-    backorderedQuantity?: number;
-    totalPackages?: number;
-    totalWeight?: number;
-    totalVolume?: number;
-    estimatedArrival?: string;
-    notes?: string;
-    [key: string]: unknown;
-}
-
-export type CounterpartyPod = ProofOfDelivery & {
-    receiverName?: string;
-    receivedByName?: string;
-    signatureUrl?: string;
-    condition?: string;
-    capturedAt?: string;
-    createdAt?: string;
-};
 
 // ── Retailer ──
 
@@ -106,17 +60,6 @@ export async function rejectRetailerQuotation(
         {}
     );
     return res.data;
-}
-
-export interface AsnPage {
-    content: AsnDocument[];
-    totalElements: number;
-    totalPages: number;
-    page: number;
-    size: number;
-    first: boolean;
-    last: boolean;
-    empty: boolean;
 }
 
 function toAsnArray(data: unknown): AsnDocument[] {

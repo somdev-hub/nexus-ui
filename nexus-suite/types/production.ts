@@ -30,3 +30,9 @@ export interface ProductionOrder {
     revenueAmount?: number | null;
     materials?: ProductionMaterial[];
 }
+
+export interface ProductionOrderPage {
+    content: ProductionOrder[];
+    totalPages: number;
+    number: number;
+}

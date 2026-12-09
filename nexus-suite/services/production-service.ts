@@ -1,13 +1,18 @@
 import apiClient from '@/lib/api-client/api-client';
-import type { ProductionOrder } from '@/types/production';
+import type {
+    ProductionOrder,
+    ProductionOrderPage,
+} from '@/types/production';
 
 const BASE = '/iam/core/retailer/production-orders';
 
 export async function getProductionOrders(
     page = 0,
     size = 20
-): Promise<{ content: ProductionOrder[]; totalPages: number; number: number }> {
-    const res = await apiClient.get<any>(`${BASE}?page=${page}&size=${size}`);
+): Promise<ProductionOrderPage> {
+    const res = await apiClient.get<ProductionOrderPage>(
+        `${BASE}?page=${page}&size=${size}`
+    );
     return res.data;
 }
 

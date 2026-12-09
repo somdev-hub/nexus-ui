@@ -55,16 +55,9 @@ export async function getCapacitySummary(): Promise<CapacitySummary> {
     return res.data;
 }
 
-export interface CapacityAvailabilityCheck {
-    catalogId: number;
-    variantId?: number | null;
-    catalogName?: string;
-    periodStart?: string | null;
-    periodEnd?: string | null;
-    requested: number;
-    available: number;
-    sufficient: boolean;
-}
+import type { CapacityAvailabilityCheck } from '@/types/supplier';
+
+export type { CapacityAvailabilityCheck } from '@/types/supplier';
 
 /** Remaining capacity for a catalog item (+ variant) over a validity window. */
 export async function getCapacityAvailability(params: {

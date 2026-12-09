@@ -125,6 +125,17 @@ export function ParticipantHoverCard({
     const loadProfile = () => {
         const participantId = participant.participantId;
         if (!participantId || requestedFor.current === participantId) return;
+        // NexusBuddy (participantId -1) is not a real Keycloak user, so there
+        // is nothing to fetch from IAM. Use the snapshot data from the chat
+        // payload instead.
+        if (participantId === -1 || participant.chatParticipantType === 'BOT') {
+            requestedFor.current = participantId;
+            setProfile({
+                userId: participantId,
+                status: 'error',
+            });
+            return;
+        }
 
         requestedFor.current = participantId;
         setProfile({ userId: participantId, status: 'loading' });

@@ -1,12 +1,13 @@
 import apiClient from '@/lib/api-client/api-client';
 import type {
+    FinancePeriod,
     FinanceTxnPage,
     LogisticsFinanceSummary,
     RetailerFinanceSummary,
     SupplierFinanceSummary,
 } from '@/types/finances';
 
-export type FinancePeriod = '7d' | '30d' | '90d' | '12m' | 'all';
+export type { FinancePeriod } from '@/types/finances';
 
 function periodQuery(period?: FinancePeriod): string {
     return period ? `?period=${encodeURIComponent(period)}` : '';

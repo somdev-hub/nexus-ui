@@ -6,6 +6,9 @@
 // are handled in nexus-admin and have been removed from nexus-suite.
 
 import apiClient from '@/lib/api-client/api-client';
+import type { ServerConversation } from '@/types/nexus-buddy';
+
+export type { ServerConversation } from '@/types/nexus-buddy';
 import type {
     NexusBuddyAvailableToolsResponse,
     NexusBuddyChatRequest,
@@ -153,19 +156,6 @@ export async function getToolsForContext(
 // ============================================================================
 // CONVERSATION HISTORY APIs
 // ============================================================================
-
-export interface ServerConversation {
-    id: number;
-    userId: string;
-    orgId?: number;
-    title: string;
-    context?: string;
-    messagesJson: string;
-    backendConversationId?: string;
-    createdAt: string;
-    updatedAt: string;
-    isActive: boolean;
-}
 
 /**
  * Get all conversations for a user.

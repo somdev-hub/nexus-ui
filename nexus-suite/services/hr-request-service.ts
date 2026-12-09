@@ -5,23 +5,14 @@
 
 import apiClient from '@/lib/api-client/api-client';
 import type {
+    ApplyHrRequestPayload,
     HrRequestsResponse,
     TodayHrRequest,
     RequestStatus,
     RequestType,
 } from '@/types/hr-request';
 
-export interface ApplyHrRequestPayload {
-    empId: number;
-    hrRequestType: RequestType;
-    remarks?: string;
-    fromDate?: string;
-    toDate?: string;
-    checkInHours?: string;
-    checkOutHours?: string;
-    halfDay?: boolean;
-    leaveType?: string;
-}
+export type { ApplyHrRequestPayload } from '@/types/hr-request';
 
 /**
  * Create a new HR request (POST /iam/organizations/hr-request)

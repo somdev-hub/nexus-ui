@@ -5,6 +5,8 @@ import {
     WebSocketConfig,
 } from '@/lib/chat/chat-websocket';
 import type {
+    BotDraftDto,
+    BotStatusEvent,
     ChatConversation,
     ChatMessage,
     ChatMessageAttachment,
@@ -649,6 +651,86 @@ class ChatApiService {
         }
     }
 
+    // ============ BOT DRAFTS ============
+
+    async getBotDrafts(
+        conversationId: number,
+        participantId: number,
+        orgId: number
+    ): Promise<BotDraftDto[]> {
+        try {
+            const response = await apiClient.get<BotDraftDto[]>(
+                `${this.apiPath}/conversation/${conversationId}/bot-drafts?orgId=${orgId}&participantId=${participantId}`
+            );
+            return response.data || [];
+        } catch (error) {
+            console.error('[CHAT API] Error fetching bot drafts:', error);
+            return [];
+        }
+    }
+
+    /**
+     * Ask NexusBuddy to redo a draft. The text is an instruction ("shorter",
+     * "focus on last month"), not the replacement answer: the server asks the
+     * model again and returns the regenerated pending draft. Nothing is
+     * published.
+     */
+    async reviseBotDraft(
+        draftId: number,
+        instruction: string,
+        participantId: number,
+        orgId: number
+    ): Promise<BotDraftDto> {
+        try {
+            const response = await apiClient.put<BotDraftDto>(
+                `${this.apiPath}/bot-drafts/${draftId}?orgId=${orgId}&participantId=${participantId}`,
+                { instruction }
+            );
+            return response.data;
+        } catch (error) {
+            console.error('[CHAT API] Error revising bot draft:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Approve a private draft. The server publishes it as a real message authored
+     * by the assistant, replying to the question that triggered it, and returns
+     * that message.
+     */
+    async approveBotDraft(
+        draftId: number,
+        finalText: string | undefined,
+        participantId: number,
+        orgId: number
+    ): Promise<ChatMessage> {
+        try {
+            const response = await apiClient.post<ChatMessage>(
+                `${this.apiPath}/bot-drafts/${draftId}/approve?orgId=${orgId}&participantId=${participantId}`,
+                { finalText }
+            );
+            return response.data;
+        } catch (error) {
+            console.error('[CHAT API] Error approving bot draft:', error);
+            throw error;
+        }
+    }
+
+    async discardBotDraft(
+        draftId: number,
+        participantId: number,
+        orgId: number
+    ): Promise<void> {
+        try {
+            await apiClient.delete(
+                `${this.apiPath}/bot-drafts/${draftId}?orgId=${orgId}&participantId=${participantId}`
+            );
+        } catch (error) {
+            console.error('[CHAT API] Error discarding bot draft:', error);
+            throw error;
+        }
+    }
+
     async searchUsers(name: string): Promise<User[]> {
         try {
             const response = await apiClient.get<User[]>(
@@ -762,6 +844,43 @@ class ChatApiService {
     }
 
     // ============ WEBSOCKET METHODS ============
+
+    // ============ BOT DRAFT / STATUS PRIVATE QUEUES ============
+    // These are user-scoped STOMP queues (/queue/...) so only the asker
+    // receives their own drafts and status updates.
+
+    subscribeToBotDrafts(
+        callback: (draft: BotDraftDto) => void
+    ): () => void {
+        return this.subscribeToWebSocket(
+            '/user/queue/chat/bot-drafts',
+            (data) => {
+                const draft = (data ?? {}) as BotDraftDto;
+                if (draft && typeof draft.draftId === 'number') {
+                    callback(draft);
+                }
+            }
+        );
+    }
+
+    subscribeToBotStatus(
+        callback: (status: BotStatusEvent) => void
+    ): () => void {
+        return this.subscribeToWebSocket(
+            '/user/queue/chat/bot-status',
+            (data) => {
+                const evt = (data ?? {}) as Partial<BotStatusEvent>;
+                if (!evt || !evt.status) return;
+                if (typeof evt.conversationId !== 'number') return;
+                callback({
+                    conversationId: evt.conversationId,
+                    status: evt.status,
+                    message: evt.message,
+                    draftId: evt.draftId,
+                });
+            }
+        );
+    }
 
     async connectWebSocket(config: WebSocketConfig): Promise<void> {
         return chatWebSocketService.connect(config);

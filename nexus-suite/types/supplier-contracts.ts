@@ -130,6 +130,11 @@ export interface SupplierContractSummary {
     totalValue: number;
 }
 
+export interface ContractDocumentContent {
+    fileName?: string;
+    content?: string;
+}
+
 export interface SupplierContractFilter {
     status?: string;
     supplierId?: number;
