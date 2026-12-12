@@ -107,6 +107,19 @@ const requestInterceptor = (config: InternalAxiosRequestConfig) => {
         // ignore parsing errors
     }
 
+    // Attach W3C traceparent for end-to-end trace correlation
+    // (browser → gateway → backend). Generate one per outgoing request when none
+    // is present, so every user action produces a single trace ID across hops.
+    try {
+        if (!config.headers.get('traceparent') && !config.headers.get('Traceparent')) {
+            const traceId = crypto.randomUUID().replace(/-/g, '');
+            const spanId = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+            config.headers.set('traceparent', `00-${traceId}-${spanId}-01`);
+        }
+    } catch {
+        // best-effort telemetry header; never block a request over it
+    }
+
     console.log(
         '[API CLIENT] Request:',
         config.method?.toUpperCase(),

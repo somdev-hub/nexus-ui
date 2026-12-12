@@ -362,6 +362,12 @@ export async function GET(request: NextRequest) {
             Authorization: `Bearer ${session.accessToken}`,
         };
         if (effectiveOrgId) headers['X-Organization-ID'] = effectiveOrgId;
+        // Forward W3C trace context so the backend can join this request to the
+        // browser's trace. The proxy is the only gateway, so it must not strip them.
+        const traceparent = request.headers.get('traceparent');
+        const tracestate = request.headers.get('tracestate');
+        if (traceparent) headers['traceparent'] = traceparent;
+        if (tracestate) headers['tracestate'] = tracestate;
         const response = await springBootClient.get(path, {
             headers,
         });
@@ -480,9 +486,17 @@ export async function POST(request: NextRequest) {
     try {
         const contentType = request.headers.get('content-type') || '';
         let body: any;
+        // Forward W3C trace context so the backend can join this request to the
+        // browser's trace.
+        const traceparent = request.headers.get('traceparent');
+        const tracestate = request.headers.get('tracestate');
+        const traceHeaders: Record<string, string> = {};
+        if (traceparent) traceHeaders['traceparent'] = traceparent;
+        if (tracestate) traceHeaders['tracestate'] = tracestate;
         const axiosConfig: any = {
             headers: {
                 Authorization: `Bearer ${session.accessToken}`,
+                ...traceHeaders,
                 ...(postEffectiveOrgId
                     ? { 'X-Organization-ID': postEffectiveOrgId }
                     : {}),
@@ -607,9 +621,17 @@ export async function PUT(request: NextRequest) {
     try {
         const contentType = request.headers.get('content-type') || '';
         let body: any;
+        // Forward W3C trace context so the backend can join this request to the
+        // browser's trace.
+        const traceparent = request.headers.get('traceparent');
+        const tracestate = request.headers.get('tracestate');
+        const traceHeaders: Record<string, string> = {};
+        if (traceparent) traceHeaders['traceparent'] = traceparent;
+        if (tracestate) traceHeaders['tracestate'] = tracestate;
         const axiosConfig: any = {
             headers: {
                 Authorization: `Bearer ${session.accessToken}`,
+                ...traceHeaders,
                 ...(putEffectiveOrgId
                     ? { 'X-Organization-ID': putEffectiveOrgId }
                     : {}),
@@ -705,10 +727,18 @@ export async function DELETE(request: NextRequest) {
 
     try {
         const springBootClient = getSpringBootClient();
+        // Forward W3C trace context so the backend can join this request to the
+        // browser's trace.
+        const traceparent = request.headers.get('traceparent');
+        const tracestate = request.headers.get('tracestate');
+        const traceHeaders: Record<string, string> = {};
+        if (traceparent) traceHeaders['traceparent'] = traceparent;
+        if (tracestate) traceHeaders['tracestate'] = tracestate;
         const response = await springBootClient.delete(path, {
             headers: {
                 Authorization: `Bearer ${session.accessToken}`,
                 'Content-Type': 'application/json',
+                ...traceHeaders,
                 ...(deleteEffectiveOrgId
                     ? { 'X-Organization-ID': deleteEffectiveOrgId }
                     : {}),
