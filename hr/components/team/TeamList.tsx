@@ -104,14 +104,26 @@ export function TeamList({
 					<TeamManagementDialog
 						mode="team"
 						smallButton={true}
-						editTeamData={editingTeam}
 						onSuccess={() => {
-							setEditingTeam(undefined);
 							onRefresh();
 						}}
 					/>
 				</div>
 			</CardHeader>
+			{editingTeam && (
+				<TeamManagementDialog
+					mode="team"
+					editTeamData={editingTeam}
+					open={true}
+					onOpenChange={(open) => {
+						if (!open) setEditingTeam(undefined);
+					}}
+					onSuccess={() => {
+						setEditingTeam(undefined);
+						onRefresh();
+					}}
+				/>
+			)}
 			<CardContent className="p-0 space-y-4">
 				{isLoading ? (
 					<div className="flex items-center justify-center py-8">

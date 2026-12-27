@@ -3,7 +3,7 @@ import { getSession } from "@/lib/better-auth";
 import { COOKIE_NAMES } from "@/lib/better-auth";
 import GlobalConfig from "@/global.config";
 
-const publicPaths = ["/login", "/signup", "/"];
+const publicPaths = ["/login", "/signup", "/forgot-password", "/reset-password", "/"];
 
 // Use module-specific cookie names
 const SESSION_COOKIE_NAME = COOKIE_NAMES.SESSION;
@@ -23,6 +23,11 @@ export default async function proxy(request: NextRequest) {
   // Skip middleware for API routes and static files
   if (pathname.startsWith("/api/") || pathname.startsWith("/_next/")) {
     return NextResponse.next();
+  }
+
+  // Accept the alternate spelling used by other clients.
+  if (pathname === "/forget-password") {
+    return NextResponse.redirect(new URL("/forgot-password", request.url));
   }
 
   // Check if dummy mode is enabled (auth disabled)

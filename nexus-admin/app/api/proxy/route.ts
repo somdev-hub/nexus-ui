@@ -320,10 +320,24 @@ export async function GET(request: NextRequest) {
       "[API PROXY GET] Making request with token:",
       !!session.accessToken
     );
+    // Forward all query params except 'path' to the backend
+    const queryParams = new URLSearchParams();
+    searchParams.forEach((value, key) => {
+      if (key !== "path") queryParams.append(key, value);
+    });
+    const queryString = queryParams.toString();
+    const fullPath = queryString ? `${path}?${queryString}` : path;
+
     const springBootClient = getSpringBootClient();
-    const response = await springBootClient.get(path, {
+    const traceparent = request.headers.get("traceparent");
+    const tracestate = request.headers.get("tracestate");
+    const traceHeaders: Record<string, string> = {};
+    if (traceparent) traceHeaders["traceparent"] = traceparent;
+    if (tracestate) traceHeaders["tracestate"] = tracestate;
+    const response = await springBootClient.get(fullPath, {
       headers: {
-        Authorization: `Bearer ${session.accessToken}`
+        Authorization: `Bearer ${session.accessToken}`,
+        ...traceHeaders,
       }
     });
 
@@ -426,9 +440,15 @@ export async function POST(request: NextRequest) {
   try {
     const contentType = request.headers.get("content-type") || "";
     let body: unknown;
+    const traceparent = request.headers.get("traceparent");
+    const tracestate = request.headers.get("tracestate");
+    const traceHeaders: Record<string, string> = {};
+    if (traceparent) traceHeaders["traceparent"] = traceparent;
+    if (tracestate) traceHeaders["tracestate"] = tracestate;
     const axiosConfig: { headers: Record<string, string> } = {
       headers: {
-        Authorization: `Bearer ${session.accessToken}`
+        Authorization: `Bearer ${session.accessToken}`,
+        ...traceHeaders,
       }
     };
 
@@ -540,9 +560,15 @@ export async function PUT(request: NextRequest) {
   try {
     const contentType = request.headers.get("content-type") || "";
     let body: unknown;
+    const traceparent = request.headers.get("traceparent");
+    const tracestate = request.headers.get("tracestate");
+    const traceHeaders: Record<string, string> = {};
+    if (traceparent) traceHeaders["traceparent"] = traceparent;
+    if (tracestate) traceHeaders["tracestate"] = tracestate;
     const axiosConfig: { headers: Record<string, string> } = {
       headers: {
-        Authorization: `Bearer ${session.accessToken}`
+        Authorization: `Bearer ${session.accessToken}`,
+        ...traceHeaders,
       }
     };
 
@@ -639,9 +665,15 @@ export async function DELETE(request: NextRequest) {
 
   try {
     const springBootClient = getSpringBootClient();
+    const traceparent = request.headers.get("traceparent");
+    const tracestate = request.headers.get("tracestate");
+    const traceHeaders: Record<string, string> = {};
+    if (traceparent) traceHeaders["traceparent"] = traceparent;
+    if (tracestate) traceHeaders["tracestate"] = tracestate;
     const response = await springBootClient.delete(path, {
       headers: {
-        Authorization: `Bearer ${session.accessToken}`
+        Authorization: `Bearer ${session.accessToken}`,
+        ...traceHeaders,
       }
     });
 

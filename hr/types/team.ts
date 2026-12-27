@@ -36,6 +36,8 @@ export interface TeamMember {
   teamPosition: string;
   assignedAt: string;
   isActive: boolean;
+  /** Only present for previous members: when the membership ended. */
+  leftAt?: string;
 }
 
 export interface TeamMemberSummary {

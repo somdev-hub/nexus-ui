@@ -359,6 +359,7 @@ export function useChatWebSocket({
         const payload: CreateMessagePayload = {
           chatConversationId: conversationId,
           participantId: participantId,
+          orgId: orgId,
           chatMessageText: messageText.trim(),
           chatMessageType: attachmentList.length > 0 ? "FILE" : "TEXT",
           chatMessageAttachmentList: attachmentList
@@ -388,7 +389,7 @@ export function useChatWebSocket({
         );
 
         chatApiService
-          .sendMessage(payload)
+          .sendMessage(payload, undefined, orgId)
           .then(() => {
             console.log("[CHAT HOOK] ✅ Message sent via REST API fallback");
           })
@@ -408,7 +409,7 @@ export function useChatWebSocket({
         return false;
       }
     },
-    [conversationId, participantId, isConnected, setConnectionErrorSafe]
+    [conversationId, participantId, orgId, isConnected, setConnectionErrorSafe]
   );
 
   /**

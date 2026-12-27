@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import axios from "axios";
 import {
 	Dialog,
 	DialogContent,
@@ -72,6 +73,12 @@ type MemberFormData = {
 	teamPosition: string;
 	role: TeamRole;
 };
+
+interface TeamApiErrorResponse {
+	description?: string;
+	message?: string;
+	statusCode?: number;
+}
 
 function getRoleLabel(role: TeamRole) {
 	return role.replace("_", " ");
@@ -366,10 +373,18 @@ export function TeamManagementDialog({
 			setTeamForm({ teamName: "", description: "", departmentId: 0, teamLeadId: 0, parentTeamId: undefined });
 		} catch (error) {
 			console.error((editTeamData ? "Update" : "Create") + " team error:", error);
+			const apiError = axios.isAxiosError<TeamApiErrorResponse>(error)
+				? error
+				: undefined;
+			const responseData = apiError?.response?.data;
+			const statusCode = responseData?.statusCode ?? apiError?.response?.status;
 			toast({
 				title: (editTeamData ? "Failed to update" : "Failed to create") + " team",
-				description: error instanceof Error ? error.message : "Please try again later.",
-				variant: "destructive"
+				description:
+					responseData?.description ??
+					responseData?.message ??
+					(error instanceof Error ? error.message : "Please try again later."),
+				variant: statusCode === 400 ? "warning" : "destructive"
 			});
 		} finally {
 			setIsSubmitting(false);

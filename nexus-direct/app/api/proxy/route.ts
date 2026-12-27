@@ -358,6 +358,11 @@ export async function GET(request: NextRequest) {
 
   // Check if this is a streaming endpoint
   const isStreaming = isStreamingEndpoint(path);
+  const traceparent = request.headers.get("traceparent");
+  const tracestate = request.headers.get("tracestate");
+  const traceHeaders: Record<string, string> = {};
+  if (traceparent) traceHeaders["traceparent"] = traceparent;
+  if (tracestate) traceHeaders["tracestate"] = tracestate;
 
   try {
     console.log(
@@ -375,6 +380,7 @@ export async function GET(request: NextRequest) {
       const streamResponse = await springBootClient.get(targetUrl, {
         headers: {
           Authorization: `Bearer ${session.accessToken}`,
+          ...traceHeaders,
         },
         responseType: "stream",
       });
@@ -408,6 +414,7 @@ export async function GET(request: NextRequest) {
     const response = await springBootClient.get(targetUrl, {
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
+        ...traceHeaders,
       },
     });
 
@@ -433,6 +440,7 @@ export async function GET(request: NextRequest) {
             return springBootClient.get(targetUrl, {
               headers: {
                 Authorization: `Bearer ${accessToken}`,
+                ...traceHeaders,
               },
             });
           },
@@ -515,9 +523,15 @@ export async function POST(request: NextRequest) {
   try {
     const contentType = request.headers.get("content-type") || "";
     let body: any;
+    const traceparent = request.headers.get("traceparent");
+    const tracestate = request.headers.get("tracestate");
+    const traceHeaders: Record<string, string> = {};
+    if (traceparent) traceHeaders["traceparent"] = traceparent;
+    if (tracestate) traceHeaders["tracestate"] = tracestate;
     const axiosConfig: any = {
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
+        ...traceHeaders,
       },
     };
 
@@ -666,9 +680,15 @@ export async function PUT(request: NextRequest) {
   try {
     const contentType = request.headers.get("content-type") || "";
     let body: any;
+    const traceparent = request.headers.get("traceparent");
+    const tracestate = request.headers.get("tracestate");
+    const traceHeaders: Record<string, string> = {};
+    if (traceparent) traceHeaders["traceparent"] = traceparent;
+    if (tracestate) traceHeaders["tracestate"] = tracestate;
     const axiosConfig: any = {
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
+        ...traceHeaders,
       },
     };
 
@@ -752,10 +772,16 @@ export async function DELETE(request: NextRequest) {
 
   try {
     const springBootClient = getSpringBootClient();
+    const traceparent = request.headers.get("traceparent");
+    const tracestate = request.headers.get("tracestate");
+    const traceHeaders: Record<string, string> = {};
+    if (traceparent) traceHeaders["traceparent"] = traceparent;
+    if (tracestate) traceHeaders["tracestate"] = tracestate;
     const response = await springBootClient.delete(targetUrl, {
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
         "Content-Type": "application/json",
+        ...traceHeaders,
       },
     });
 
